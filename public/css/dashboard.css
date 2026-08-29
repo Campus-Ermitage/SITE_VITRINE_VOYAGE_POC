@@ -1,0 +1,81 @@
+#page-dashboard .section-principale .conteneur {
+    padding-top: 120px;
+}
+
+.carte-membre {
+    padding: 25px;
+    border-radius: 14px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    background: white;
+    border: 1px solid #eee;
+}
+
+.simulation-item {
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 15px;
+    border: 1px solid #ddd;
+    background: #ffffff;
+}
+
+.actions-simu {
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 1px solid #ddd;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn-view,
+.btn-pdf,
+.btn-delete {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    text-decoration: none;
+    font-weight: 600;
+    color: var(--noir);
+    background: var(--beige-clair);
+    border: none;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-view:hover, .btn-pdf:hover, .btn-delete:hover {
+    background: #e2dbc9;
+    transform: translateY(-2px);
+}
+
+.btn-view { background: #dfe9ff; }
+.btn-pdf { background: #f0e4ff; }
+.btn-delete { background: #ffe4e4; }
+
+.details-hidden {
+    display: none;
+    margin-top: 10px;
+    padding: 10px;
+    background: #ffffff;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+.btn-toggle {
+    background: var(--lavande);
+    color: white;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-block;
+    border: none;
+    transition: 0.2s;
+}
+
+.btn-toggle:hover {
+    background: #7565ab;
+    transform: translateY(-2px);
+}

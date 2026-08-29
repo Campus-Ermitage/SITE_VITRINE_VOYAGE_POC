@@ -1,0 +1,131 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Voyage POC - Simulateur{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/simulateur-rapide.css') }}">
+{% endblock %}
+
+{% block body_id %}page-simu{% endblock %}
+
+{% block body %}
+    <section class="section-principale" id="zone-simu">
+        <div class="conteneur">
+
+            {% if resume %}
+                <div class="texte-centre">
+                    <h1>Votre simulation a bien été reçue !</h1>
+                    <p class="texte-gris">Merci pour votre confiance.</p>
+                </div>
+
+                <div class="form-simu" style="margin-top: 30px;">
+                    <h3>Résumé de votre projet</h3>
+                    <p><strong>Destination :</strong> {{ resume.destination }}</p>
+                    <p><strong>Période :</strong> du {{ resume.dateDepartFr }} au {{ resume.dateRetourFr }}</p>
+                    <p><strong>Durée :</strong> {{ resume.duree }} jours</p>
+                    <p><strong>Budget :</strong> {{ resume.budgetFormate }} €</p>
+                    <p><strong>Voyageurs :</strong> {{ resume.voyageurs }}</p>
+
+                    <div class="texte-centre" style="margin-top: 20px;">
+                        <a href="{{ path('app_simulateur_complet') }}" class="btn-simu">Finaliser ma demande ➜</a>
+                    </div>
+                </div>
+            {% else %}
+                <div class="etapes-progression">
+                    <span class="etape active">1. Envie de voyage</span>
+                    <span class="etape">2. Détails du séjour</span>
+                </div>
+
+                <div class="entete-simu">
+                    <h2 class="titre-section">Concevez votre escapade dans le Sud</h2>
+                    <p>Remplissez le formulaire, visualisez votre projet en temps réel.</p>
+                </div>
+
+                {% if erreur %}
+                    <p class="texte-centre" style="color:#c62828; font-weight:bold;">{{ erreur }}</p>
+                {% endif %}
+
+                <div class="conteneur-simu">
+                    <div class="form-simu">
+                        <form id="formulaire-voyage" action="{{ path('app_simulateur_rapide') }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token('simulation_rapide') }}">
+
+                            <div class="groupe-champ">
+                                <label for="region">Destination souhaitée</label>
+                                <select id="region" name="region" required>
+                                    <option value="">-- Choisir une région --</option>
+                                    {% for valeur, libelle in regions %}
+                                        <option value="{{ valeur }}">{{ libelle }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="groupe-dates">
+                                <div class="groupe-champ">
+                                    <label for="date-dep">Date de départ</label>
+                                    <input type="date" id="date-dep" name="date-dep" required>
+                                </div>
+                                <div class="groupe-champ">
+                                    <label for="date-ret">Date de retour</label>
+                                    <input type="date" id="date-ret" name="date-ret" required>
+                                </div>
+                            </div>
+
+                            <div class="groupe-budget-voyageurs">
+                                <div class="groupe-champ">
+                                    <label for="budget">Budget max (€)</label>
+                                    <input type="number" id="budget" name="budget" min="100" max="50000" placeholder="1500" required>
+                                </div>
+                                <div class="groupe-champ">
+                                    <label for="voyageurs_select">Voyageurs</label>
+                                    <select id="voyageurs_select" required>
+                                        <option value="1">1</option>
+                                        <option value="2" selected>2</option>
+                                        <option value="3">3</option>
+                                        <option value="4">4</option>
+                                        <option value="5">5</option>
+                                        <option value="6">6</option>
+                                        <option value="7">7</option>
+                                        <option value="8">8</option>
+                                        <option value="9">9</option>
+                                        <option value="10">10</option>
+                                        <option value="autre">Autre (préciser)</option>
+                                    </select>
+                                    <input type="number" id="voyageurs_autre" name="voyageurs_autre_input"
+                                           min="11" max="50" placeholder="Nombre exact"
+                                           style="display:none; margin-top:10px;">
+                                    <input type="hidden" id="voyageurs" name="voyageurs" value="2">
+                                </div>
+                            </div>
+
+                            <div class="groupe-champ">
+                                <label class="case-checkbox">
+                                    <input type="checkbox" name="rgpd" value="1" required>
+                                    J'accepte que mes données soient utilisées pour traiter ma demande de voyage.
+                                </label>
+                            </div>
+
+                            <button type="submit" class="btn-simu">Continuer la simulation ➜</button>
+                        </form>
+                    </div>
+
+                    <div class="carte-apercu">
+                        <h3>Aperçu en temps réel...</h3>
+                        <p><strong>Destination :</strong> <span id="prev-dest">...</span></p>
+                        <p><strong>Départ :</strong> <span id="prev-dep">--</span></p>
+                        <p><strong>Retour :</strong> <span id="prev-ret">--</span></p>
+                        <p><strong>Durée :</strong> <span id="prev-duree">0</span> jours</p>
+                        <p><strong>Budget :</strong> <span id="prev-budget">0</span> €</p>
+                        <p><strong>Voyageurs :</strong> <span id="prev-voyageurs">2</span></p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}
+
+{% block javascripts %}
+    {% if not resume %}
+        <script src="{{ asset('js/simulateur-rapide.js') }}"></script>
+    {% endif %}
+{% endblock %}

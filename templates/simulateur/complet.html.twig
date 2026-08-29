@@ -1,0 +1,208 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Simulation complète - Voyage POC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/simulateur-complet.css') }}">
+{% endblock %}
+
+{% block body_id %}page-simu-complet{% endblock %}
+
+{% block body %}
+    <section class="section-principale">
+        <div class="conteneur">
+
+            <div class="etapes-progression">
+                <span class="etape fait">✓ Envie de voyage</span>
+                <span class="etape active">2. Détails du séjour</span>
+            </div>
+
+            <h2 class="titre-section">Votre projet de voyage</h2>
+            <p class="texte-gris">Complétez les informations pour finaliser votre demande.</p>
+
+            {% if erreur %}
+                <p class="texte-centre" style="color:#c62828; font-weight:bold;">{{ erreur }}</p>
+            {% endif %}
+
+            <form action="{{ path('app_simulateur_complet') }}" method="POST" class="form-simu" data-total-voyageurs="{{ simuPrelim.voyageurs }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token('simulation_complete') }}">
+
+                <!-- Section 1 : récapitulatif (lecture seule, source = session) -->
+                <fieldset class="groupe-section">
+                    <legend>Votre demande initiale</legend>
+                    <p><strong>Destination :</strong> {{ simuPrelim.destination }}</p>
+                    <p><strong>Période :</strong> du {{ simuPrelim.dateDepart|date('d/m/Y') }} au {{ simuPrelim.dateRetour|date('d/m/Y') }} ({{ simuPrelim.duree }} jours)</p>
+                    <p><strong>Budget max :</strong> {{ simuPrelim.budget }} €</p>
+                    <p><strong>Voyageurs annoncés :</strong> {{ simuPrelim.voyageurs }}</p>
+                    <p class="petit-texte">Une erreur ? <a href="{{ path('app_simulateur_rapide') }}">Recommencer la simulation</a>.</p>
+                </fieldset>
+
+                <!-- Section 2 : composition du groupe -->
+                <fieldset class="groupe-section">
+                    <legend>Composition du groupe</legend>
+                    <p class="petit-texte" style="margin-bottom:15px;">Le nombre d'adultes s'ajuste automatiquement pour correspondre au total de voyageurs annoncé ({{ simuPrelim.voyageurs }}).</p>
+
+                    <div class="groupe-budget-voyageurs">
+                        <div class="groupe-champ">
+                            <label for="bebes">Bébés (0-2 ans)</label>
+                            <input type="number" id="bebes" name="bebes" min="0" max="20" value="0" required>
+                        </div>
+                        <div class="groupe-champ">
+                            <label for="enfants">Enfants (3-12 ans)</label>
+                            <input type="number" id="enfants" name="enfants" min="0" max="20" value="0" required>
+                        </div>
+                        <div class="groupe-champ">
+                            <label for="adultes">Adultes</label>
+                            <input type="number" id="adultes" name="adultes" min="0" max="20" value="{{ simuPrelim.voyageurs }}">
+                        </div>
+                        <div class="groupe-champ">
+                            <label for="seniors">Seniors (65 ans et +)</label>
+                            <input type="number" id="seniors" name="seniors" min="0" max="20" value="0" required>
+                        </div>
+                    </div>
+
+                    <p id="erreur-composition" style="color:#c62828; font-weight:bold; display:none; margin-top:10px;"></p>
+
+                    <div class="groupe-champ">
+                        <label>Animaux</label>
+                        <input type="text" name="animaux" placeholder="Ex : chien, chat, aucun" maxlength="100">
+                    </div>
+                </fieldset>
+
+                <!-- Section 3 : transport & hébergement -->
+                <fieldset class="groupe-section">
+                    <legend>Transport &amp; hébergement</legend>
+
+                    <div class="groupe-champ">
+                        <label>Type de séjour</label>
+                        <select name="type_sejour" required>
+                            <option value="">-- Choisir --</option>
+                            <option value="aventure">Aventure</option>
+                            <option value="nature">Nature</option>
+                            <option value="sportif">Sportif</option>
+                            <option value="itinerance">Itinérance</option>
+                        </select>
+                    </div>
+
+                    <div class="groupe-champ">
+                        <label>Type de transport</label>
+                        <select name="transport" required>
+                            <option value="">-- Choisir --</option>
+                            <option value="avion">Avion</option>
+                            <option value="voiture">Voiture</option>
+                            <option value="train">Train</option>
+                            <option value="velo">Vélo</option>
+                        </select>
+                    </div>
+
+                    <div class="groupe-champ">
+                        <label>Ville de départ</label>
+                        <input type="text" name="ville_depart" placeholder="Ex : Toulouse" maxlength="100" pattern="[A-Za-zÀ-ÿ\s\-']{2,100}" required>
+                    </div>
+
+                    <div class="groupe-champ">
+                        <label>Ville d'arrivée</label>
+                        {% if villesDisponibles %}
+                            <select name="ville_arrivee" required>
+                                <option value="">-- Choisir une ville en {{ simuPrelim.destination }} --</option>
+                                {% for ville in villesDisponibles %}
+                                    <option value="{{ ville }}">{{ ville }}</option>
+                                {% endfor %}
+                            </select>
+                        {% else %}
+                            <input type="text" name="ville_arrivee" placeholder="Ex : Tokyo" maxlength="100" required>
+                        {% endif %}
+                    </div>
+
+                    <div class="groupe-champ">
+                        <label>Type d'hébergement</label>
+                        <select name="hebergement" required>
+                            <option value="">-- Choisir --</option>
+                            <option value="hotel">Hôtel</option>
+                            <option value="camping_luxe">Camping de luxe</option>
+                            <option value="tente">Sous tente</option>
+                            <option value="maison">Maison</option>
+                        </select>
+                    </div>
+                </fieldset>
+
+                <!-- Section 4 : attentes -->
+                <fieldset class="groupe-section">
+                    <legend>Vos attentes de voyage</legend>
+
+                    <div class="groupe-champ">
+                        <label>Rythme souhaité</label>
+                        <select name="rythme" required>
+                            <option value="tranquille">Tranquille — prendre son temps</option>
+                            <option value="modere" selected>Modéré — un bon équilibre</option>
+                            <option value="soutenu">Soutenu — profiter au maximum</option>
+                        </select>
+                    </div>
+
+                    <div class="groupe-champ">
+                        <label>Ce qui vous ferait plaisir (plusieurs choix possibles)</label>
+                        <div class="groupe-checkbox">
+                            <label class="case-checkbox"><input type="checkbox" name="interets[]" value="gastronomie"> Gastronomie</label>
+                            <label class="case-checkbox"><input type="checkbox" name="interets[]" value="culture"> Culture &amp; patrimoine</label>
+                            <label class="case-checkbox"><input type="checkbox" name="interets[]" value="nature"> Nature &amp; randonnée</label>
+                            <label class="case-checkbox"><input type="checkbox" name="interets[]" value="plage"> Plage &amp; farniente</label>
+                            <label class="case-checkbox"><input type="checkbox" name="interets[]" value="sport"> Activités sportives</label>
+                            <label class="case-checkbox"><input type="checkbox" name="interets[]" value="vie-nocturne"> Vie nocturne</label>
+                        </div>
+                    </div>
+
+                    <div class="groupe-champ">
+                        <label>Autres précisions (optionnel)</label>
+                        <textarea name="attentes" rows="3" maxlength="500" placeholder="Ex : hôtels 4*, envie de calme, une étape en particulier..."></textarea>
+                    </div>
+                </fieldset>
+
+                <!-- Section 5 : besoins spécifiques (données sensibles) -->
+                <fieldset class="groupe-section groupe-section-sensible">
+                    <legend>Besoins spécifiques</legend>
+                    <p class="petit-texte" style="margin-bottom:15px;">
+                        Cette section est entièrement facultative. Elle nous permet d'adapter votre voyage si vous, ou une personne du groupe,
+                        avez des besoins particuliers (mobilité réduite, allergies, régime alimentaire, condition médicale à prendre en compte...).
+                        Ces informations restent strictement confidentielles et ne sont utilisées que pour préparer votre séjour.
+                    </p>
+
+                    <div class="groupe-champ">
+                        <label class="case-checkbox">
+                            <input type="checkbox" id="a-besoins" name="a_besoins_specifiques" value="1">
+                            Nous avons des besoins spécifiques à signaler
+                        </label>
+                    </div>
+
+                    <div class="groupe-champ" id="bloc-besoins" style="display:none;">
+                        <label>Merci de préciser</label>
+                        <textarea name="besoins_specifiques" rows="4" maxlength="1000"
+                                  placeholder="Ex : personne à mobilité réduite, allergie aux fruits de mer, régime sans gluten..."></textarea>
+
+                        <label class="case-checkbox" style="margin-top:10px;">
+                            <input type="checkbox" id="consentement-besoins" name="consentement_besoins" value="1">
+                            J'accepte que ces informations facultatives soient utilisées uniquement pour adapter l'organisation de mon voyage.
+                        </label>
+                    </div>
+                </fieldset>
+
+                <!-- Section 6 : contact -->
+                <fieldset class="groupe-section">
+                    <legend>Contact</legend>
+                    <div class="groupe-champ">
+                        <label>Numéro de téléphone</label>
+                        <input type="tel" name="telephone" placeholder="06 12 34 56 78" pattern="^(0|\+33)[1-9](\s?\d{2}){4}$" required>
+                    </div>
+                </fieldset>
+
+                <div class="texte-centre" style="margin-top: 30px;">
+                    <button type="submit" id="btn-envoyer-demande" class="btn-simu">Envoyer ma demande ➜</button>
+                </div>
+
+            </form>
+        </div>
+    </section>
+{% endblock %}
+
+{% block javascripts %}
+    <script src="{{ asset('js/simulateur-complet.js') }}"></script>
+{% endblock %}

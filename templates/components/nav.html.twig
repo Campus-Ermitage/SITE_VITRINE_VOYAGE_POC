@@ -1,0 +1,26 @@
+<nav class="navbar-principal{{ is_granted('ROLE_ADMIN') ? ' navbar-admin' : '' }}">
+    <div class="nav-contenu">
+        <div class="logo">
+            ✈︎︎ VOYAGE POC
+            {% if is_granted('ROLE_ADMIN') %}
+                <span class="badge-admin">Admin</span>
+            {% endif %}
+        </div>
+        <ul class="menu-nav">
+            <li><a href="{{ path('app_accueil') }}">Accueil</a></li>
+            <li><a href="{{ path('app_accueil') }}#partie-concept">Concept</a></li>
+            <li><a href="{{ path('app_simulateur_rapide') }}">Simuler mon voyage</a></li>
+
+            {% if app.user %}
+                {% if is_granted('ROLE_ADMIN') %}
+                    <li><a href="{{ path('app_dashboard_admin') }}">Administration</a></li>
+                {% else %}
+                    <li><a href="{{ path('app_dashboard') }}">Mon espace</a></li>
+                {% endif %}
+                <li><a href="{{ path('app_logout') }}" class="btn-simu">Déconnexion</a></li>
+            {% else %}
+                <li><a href="{{ path('app_login') }}" class="btn-simu">Connexion</a></li>
+            {% endif %}
+        </ul>
+    </div>
+</nav>

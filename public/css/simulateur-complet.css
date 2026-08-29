@@ -1,0 +1,52 @@
+#page-simu-complet .section-principale {
+    padding-top: 120px;
+}
+
+.entete-simu {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.entete-simu p {
+    font-size: 1.1rem;
+    color: #666;
+}
+
+.form-simu {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* --- Sections du formulaire (fieldset) --- */
+.groupe-section {
+    border: 1px solid #eee;
+    border-radius: 14px;
+    padding: 20px 25px;
+    margin-bottom: 25px;
+}
+
+.groupe-section legend {
+    font-family: Georgia, serif;
+    font-weight: bold;
+    color: var(--terracotta);
+    padding: 0 10px;
+    font-size: 1.05rem;
+}
+
+/* --- Section besoins spécifiques : mise en avant discrète --- */
+.groupe-section-sensible {
+    background: #faf7f2;
+    border-color: var(--dore);
+}
+
+.groupe-section-sensible legend {
+    color: var(--azur);
+}
+
+/* --- Cases à cocher (centres d'intérêt) --- */
+.groupe-checkbox {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+}

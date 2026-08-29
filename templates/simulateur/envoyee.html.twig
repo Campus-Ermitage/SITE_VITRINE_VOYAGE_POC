@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Simulation envoyée{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/simulateur-complet.css') }}">
+{% endblock %}
+
+{% block body %}
+    <div class="conteneur" style="padding-top: 100px; max-width: 800px;">
+        <div class="texte-centre">
+            <h1>Votre demande a bien été envoyée !</h1>
+            <p class="texte-gris">Nous vous contacterons dans les plus brefs délais.</p>
+        </div>
+
+        <div class="texte-centre" style="margin-top: 30px;">
+            <a href="{{ path('app_dashboard') }}" class="btn-simu">Voir mes simulations ➜</a>
+        </div>
+    </div>
+{% endblock %}

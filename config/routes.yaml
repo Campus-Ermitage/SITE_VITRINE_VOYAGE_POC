@@ -1,0 +1,56 @@
+app_accueil:
+    path: /
+    controller: App\Controller\AccueilController::index
+
+app_simulateur_rapide:
+    path: /simulateur-rapide
+    controller: App\Controller\SimulateurController::rapide
+    methods: [GET, POST]
+
+app_simulateur_complet:
+    path: /simulateur-complet
+    controller: App\Controller\SimulateurController::complet
+    methods: [GET, POST]
+
+app_simulateur_envoyee:
+    path: /simulateur-complet/envoyee
+    controller: App\Controller\SimulateurController::envoyee
+    methods: [GET]
+
+app_login:
+    path: /login
+    controller: App\Controller\SecurityController::login
+    methods: [GET, POST]
+
+app_logout:
+    path: /logout
+    methods: [GET]
+
+app_register:
+    path: /inscription
+    controller: App\Controller\RegistrationController::register
+    methods: [GET, POST]
+
+app_dashboard:
+    path: /dashboard
+    controller: App\Controller\DashboardController::index
+    methods: [GET]
+
+app_dashboard_simulation_delete:
+    path: /dashboard/simulation/{id}/supprimer
+    controller: App\Controller\DashboardController::supprimer
+    methods: [POST]
+    requirements:
+        id: '\d+'
+
+app_dashboard_admin:
+    path: /dashboard-admin
+    controller: App\Controller\DashboardAdminController::index
+    methods: [GET]
+
+app_dashboard_admin_statut:
+    path: /dashboard-admin/simulation/{id}/statut
+    controller: App\Controller\DashboardAdminController::changerStatut
+    methods: [POST]
+    requirements:
+        id: '\d+'
