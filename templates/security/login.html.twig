@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion - Voyage POC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/login.css') }}">
+{% endblock %}
+
+{% block body %}
+    <section class="section-principale" style="padding-top: 120px;">
+        <div class="conteneur">
+            <div class="texte-centre">
+                <h2 class="titre-section">Connexion</h2>
+                {% if continue %}
+                    <p class="texte-gris">Connectez-vous pour finaliser votre simulation de voyage.</p>
+                {% endif %}
+            </div>
+
+            {% if expire %}
+                <p class="texte-centre" style="color:#c5a065; font-weight:bold;">Votre session a expiré, merci de vous reconnecter.</p>
+            {% endif %}
+            {% if erreur %}
+                <p class="texte-centre" style="color:#c62828; font-weight:bold;">{{ erreur }}</p>
+            {% endif %}
+
+            <form action="{{ path('app_login') }}{{ continue ? '?continue=1' : '' }}" method="POST" class="form-simu">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                {% if continue %}
+                    <input type="hidden" name="_target_path" value="{{ path('app_simulateur_complet') }}">
+                {% endif %}
+
+                <div class="groupe-champ">
+                    <label>Email</label>
+                    <input type="email" name="email" value="{{ last_email }}" required>
+                </div>
+
+                <div class="groupe-champ">
+                    <label>Mot de passe</label>
+                    <input type="password" name="password" required>
+                </div>
+
+                <div class="texte-centre" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                    <button type="submit" class="btn-simu">Se connecter</button>
+                    {% if continue %}
+                        <a href="{{ path('app_simulateur_rapide') }}" class="btn-outline-simu">Annuler</a>
+                    {% endif %}
+                </div>
+
+                <p class="texte-centre" style="margin-top:15px;">
+                    Pas encore de compte ? <a href="{{ path('app_register') }}{{ continue ? '?continue=1' : '' }}">Créer un compte</a>
+                </p>
+            </form>
+        </div>
+    </section>
+{% endblock %}
