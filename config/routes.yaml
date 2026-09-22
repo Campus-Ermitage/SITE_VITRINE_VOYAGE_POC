@@ -54,3 +54,23 @@ app_dashboard_admin_statut:
     methods: [POST]
     requirements:
         id: '\d+'
+
+app_profil:
+    path: /dashboard/profil
+    controller: App\Controller\ProfilController::index
+    methods: [GET]
+
+app_profil_infos:
+    path: /dashboard/profil/infos
+    controller: App\Controller\ProfilController::modifierInfos
+    methods: [POST]
+
+app_profil_mot_de_passe:
+    path: /dashboard/profil/mot-de-passe
+    controller: App\Controller\ProfilController::modifierMotDePasse
+    methods: [POST]
+
+app_profil_supprimer:
+    path: /dashboard/profil/supprimer
+    controller: App\Controller\ProfilController::supprimerCompte
+    methods: [POST]
