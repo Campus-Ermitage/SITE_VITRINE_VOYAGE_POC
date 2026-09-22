@@ -1,0 +1,23 @@
+.titre-bloc-profil {
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+}
+
+.zone-danger {
+    border: 1px solid #f3c6c6;
+}
+
+.btn-supprimer-compte {
+    display: inline-block;
+    padding: 10px 22px;
+    border-radius: 50px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    color: white;
+    background-color: #c62828;
+}
+
+.btn-supprimer-compte:hover {
+    background-color: #a31f1f;
+}

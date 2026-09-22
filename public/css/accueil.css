@@ -143,3 +143,13 @@
     .actions-banniere { flex-direction: column; align-items: flex-start; }
     .contenu-concept { flex-direction: column; }
 }
+
+.message-flash-accueil {
+    display: inline-block;
+    margin-bottom: 15px;
+    padding: 8px 18px;
+    border-radius: 50px;
+    background-color: #e8f5e9;
+    color: #2e7d32;
+    font-weight: bold;
+}

@@ -17,6 +17,9 @@
         <div class="overlay-banniere"></div>
         <div class="contenu-banniere">
             <span class="badge-region">☀︎ Spécialiste du Sud de la France</span>
+            {% for message in app.flashes('succes') %}
+                <p class="message-flash-accueil">{{ message }}</p>
+            {% endfor %}
             <h1 class="titre-banniere">Le Sud de la France,<br>comme vous l'imaginez.</h1>
             <p class="sous-titre">De la lavande de Provence aux calanques de la Côte d'Azur, en passant par le Pays Basque et la Corse : des voyages 100% sur-mesure, pensés pour votre rythme et votre budget.</p>
             <div class="actions-banniere">
