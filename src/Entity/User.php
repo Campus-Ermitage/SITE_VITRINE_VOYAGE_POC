@@ -10,32 +10,49 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
+/**
+ * Aligné sur la table `utilisateur` de docs/database/agence_voyage.sql (base officielle du projet).
+ * Le login/identifiant (une adresse email côté formulaire) est stocké dans la colonne `Login`,
+ * pas `email` : la propriété PHP s'appelle `email` pour ne pas casser security.yaml
+ * (providers.app_user_provider.property: email) ni les contrôleurs existants, mais elle est
+ * mappée sur la colonne réelle `Login`.
+ */
 #[ORM\Entity(repositoryClass: UserRepository::class)]
-#[ORM\Table(name: 'users')]
-#[ORM\UniqueConstraint(name: 'uniq_email', columns: ['email'])]
+#[ORM\Table(name: 'utilisateur')]
+#[ORM\UniqueConstraint(name: 'login_unique', columns: ['Login'])]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
+    /** Valeurs alignées sur l'ENUM `Role` de la table `utilisateur`. */
+    public const ROLES = ['admin', 'user'];
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column]
+    #[ORM\Column(name: 'IdUser')]
     private ?int $id = null;
 
-    #[ORM\Column(length: 100)]
+    #[ORM\Column(name: 'Nom', length: 100)]
     private string $nom = '';
 
-    #[ORM\Column(length: 150, unique: true)]
+    /** Stocké dans la colonne `Login` (varchar(50)) ; utilisé comme identifiant de connexion. */
+    #[ORM\Column(name: 'Login', length: 50, unique: true)]
     private string $email = '';
 
     /** Mot de passe hashé (jamais le mot de passe en clair). */
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(name: 'Password', length: 255)]
     private string $password = '';
 
     /** 'user' ou 'admin' - reflété dans getRoles(). */
-    #[ORM\Column(length: 20)]
+    #[ORM\Column(name: 'Role', length: 20)]
     private string $role = 'user';
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    #[ORM\Column(name: 'Date_inscription', type: Types::DATE_IMMUTABLE)]
     private \DateTimeImmutable $dateInscription;
+
+    #[ORM\Column(name: 'Contact', length: 150, nullable: true)]
+    private ?string $contact = null;
+
+    #[ORM\Column(name: 'Telephone', length: 20, nullable: true)]
+    private ?string $telephone = null;
 
     #[ORM\OneToMany(mappedBy: 'user', targetEntity: Simulation::class, orphanRemoval: true)]
     private Collection $simulations;
@@ -124,6 +141,30 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getDateInscription(): \DateTimeImmutable
     {
         return $this->dateInscription;
+    }
+
+    public function getContact(): ?string
+    {
+        return $this->contact;
+    }
+
+    public function setContact(?string $contact): static
+    {
+        $this->contact = $contact;
+
+        return $this;
+    }
+
+    public function getTelephone(): ?string
+    {
+        return $this->telephone;
+    }
+
+    public function setTelephone(?string $telephone): static
+    {
+        $this->telephone = $telephone;
+
+        return $this;
     }
 
     public function eraseCredentials(): void
