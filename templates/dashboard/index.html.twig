@@ -9,9 +9,9 @@
 {% block body_id %}page-dashboard{% endblock %}
 
 {% macro statut(s) %}
-    {% if s == 'validee' %}
+    {% if s == 'validé' %}
         <span style="color:#2e7d32; font-weight:bold;">✓ Validée</span>
-    {% elseif s == 'refusee' %}
+    {% elseif s == 'refusé' %}
         <span style="color:#c62828; font-weight:bold;">✗ Refusée</span>
     {% else %}
         <span style="color:#c5a065; font-weight:bold;">⏳ En attente</span>
@@ -36,14 +36,13 @@
             {% else %}
                 {% for simu in simulations %}
                     <div class="carte-membre">
-                        <h3>{{ simu.destination }}</h3>
+                        <h3>{{ simu.destinationRef.ville }}</h3>
 
                         <p><strong>Période :</strong>
                             du {{ simu.dateDepart|date('d/m/Y') }}
                             au {{ simu.dateRetour|date('d/m/Y') }}
                         </p>
                         <p><strong>Budget :</strong> {{ simu.budget|number_format(0, ',', ' ') }} €</p>
-                        <p><strong>Voyageurs :</strong> {{ simu.voyageurs }}</p>
                         <p><strong>Statut :</strong> {{ macros.statut(simu.statut) }}</p>
 
                         <div class="actions-simu">
@@ -60,25 +59,33 @@
 
                         <div id="details-{{ simu.id }}" class="details-hidden simulation-item">
                             <p><strong>Type de séjour :</strong> {{ simu.typeSejour }}</p>
-                            <p><strong>Transport :</strong> {{ simu.transport }}</p>
+                            <p><strong>Transport :</strong> {{ simu.transportRef.libelle }}</p>
                             <p><strong>Ville de départ :</strong> {{ simu.villeDepart }}</p>
                             <p><strong>Ville d'arrivée :</strong> {{ simu.villeArrivee }}</p>
-                            <p><strong>Adultes :</strong> {{ simu.adultes }}</p>
-                            <p><strong>Enfants :</strong> {{ simu.enfants }}</p>
-                            <p><strong>Animaux :</strong> {{ simu.animaux ?: 'Aucun' }}</p>
-                            <p><strong>Hébergement :</strong> {{ simu.hebergement }}</p>
-                            <p><strong>Rythme souhaité :</strong> {{ simu.rythme|capitalize }}</p>
-                            <p><strong>Centres d'intérêt :</strong>
-                                {{ simu.interets ? simu.interets|replace({',': ', '}) : 'Non précisé' }}
+                            <p><strong>Composition du groupe :</strong>
+                                {% if simu.voyageursList is empty %}
+                                    Non précisé
+                                {% else %}
+                                    {% for v in simu.voyageursList %}{{ v.libelle }}{{ not loop.last ? ', ' }}{% endfor %}
+                                {% endif %}
                             </p>
-                            {% if simu.besoinsSpecifiques %}
-                                <p><strong>Besoins spécifiques :</strong> {{ simu.besoinsSpecifiques|nl2br }}</p>
-                            {% endif %}
+                            <p><strong>Hébergement :</strong> {{ simu.logement.libelle }}</p>
+                            <p><strong>Rythme souhaité :</strong> {{ simu.theme.libelle|capitalize }}</p>
+                            <p><strong>Centres d'intérêt :</strong>
+                                {% if simu.typeActivites is empty %}
+                                    Non précisé
+                                {% else %}
+                                    {% for t in simu.typeActivites %}{{ t.libelle }}{{ not loop.last ? ', ' }}{% endfor %}
+                                {% endif %}
+                            </p>
+                            <p><strong>Besoins spécifiques signalés :</strong> {{ simu.besoinsSpecifiques ? 'Oui' : 'Non' }}</p>
                             {% if simu.attentes %}
                                 <p><strong>Autres attentes :</strong> {{ simu.attentes|nl2br }}</p>
                             {% endif %}
-                            <p><strong>Téléphone :</strong> {{ simu.telephone }}</p>
-                            <p><strong>Envoyée le :</strong> {{ simu.dateEnvoi|date('d/m/Y à H:i') }}</p>
+                            {% if app.user.telephone %}
+                                <p><strong>Téléphone :</strong> {{ app.user.telephone }}</p>
+                            {% endif %}
+                            <p><strong>Envoyée le :</strong> {{ simu.dateEnvoi|date('d/m/Y') }}</p>
                         </div>
                     </div>
                 {% endfor %}
