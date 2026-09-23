@@ -2,7 +2,13 @@
 
 namespace App\Controller;
 
+use App\Entity\Destination;
+use App\Entity\Logement;
 use App\Entity\Simulation;
+use App\Entity\Theme;
+use App\Entity\Transport;
+use App\Entity\TypeActivite;
+use App\Entity\TypeVoyageur;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -241,7 +247,7 @@ class SimulateurController extends AbstractController
         if (!\is_array($interetsRecus)) {
             $interetsRecus = [];
         }
-        $interets = implode(',', array_intersect($interetsRecus, self::INTERETS));
+        $interets = array_values(array_intersect($interetsRecus, self::INTERETS));
 
         $attentes = trim((string) $request->request->get('attentes', ''));
         if (mb_strlen($attentes) > 500) {
@@ -271,31 +277,69 @@ class SimulateurController extends AbstractController
         /** @var User $user */
         $user = $this->getUser();
 
+        // Le téléphone n'existe qu'une fois par compte (table `utilisateur`), pas par simulation :
+        // on met à jour celui du compte plutôt que de le perdre.
+        $user->setTelephone($telephone);
+
+        // --- Résolution des références vers les tables de la base officielle (find-or-create) ---
+        $destinationRef = $em->getRepository(Destination::class)
+            ->findOneOrCreate($em, $villeArrivee, self::REGIONS[$simuPrelim['region']] ?? null);
+
+        // Pas de notion de "thème" dans le formulaire actuel : on y stocke le rythme de voyage,
+        // qui est la donnée la plus proche d'une catégorisation globale du séjour (voir Simulation.php).
+        $themeRef = $em->getRepository(Theme::class)->findOneOrCreate($em, $rythme);
+
+        $logementRef = $em->getRepository(Logement::class)->findOneOrCreate($em, $hebergement);
+        $transportRef = $em->getRepository(Transport::class)->findOneOrCreate($em, $transport);
+
+        // Attentes : on y ajoute le texte libre des besoins spécifiques et "animaux" pour ne pas
+        // les perdre (ces deux champs n'ont pas de colonne dédiée dans le schéma officiel).
+        $attentesCompletes = $attentes;
+        if ($aBesoinsSpecifiques && '' !== $besoinsSpecifiques) {
+            $attentesCompletes = trim($attentesCompletes."\n\nBesoins spécifiques : ".$besoinsSpecifiques);
+        }
+        if ('' !== $animaux) {
+            $attentesCompletes = trim($attentesCompletes."\n\nAnimaux : ".$animaux);
+        }
+
         $simulation = new Simulation();
         $simulation->setUser($user)
-            ->setRegion($simuPrelim['region'])
-            ->setDestination($simuPrelim['destination'])
+            ->setDestinationRef($destinationRef)
+            ->setTheme($themeRef)
+            ->setLogement($logementRef)
+            ->setTransportRef($transportRef)
+            ->setDateSoumission(new \DateTimeImmutable())
             ->setDateDepart(new \DateTimeImmutable($simuPrelim['dateDepart']))
             ->setDateRetour(new \DateTimeImmutable($simuPrelim['dateRetour']))
             ->setBudget((int) $simuPrelim['budget'])
-            ->setVoyageurs((int) $simuPrelim['voyageurs'])
-            ->setDuree((int) $simuPrelim['duree'])
             ->setTypeSejour($typeSejour)
-            ->setTransport($transport)
             ->setVilleDepart($villeDepart)
             ->setVilleArrivee($villeArrivee)
-            ->setBebes($bebes)
-            ->setEnfants($enfants)
-            ->setAdultes($adultes)
-            ->setSeniors($seniors)
-            ->setAnimaux($animaux)
-            ->setHebergement($hebergement)
-            ->setRythme($rythme)
-            ->setInterets($interets)
-            ->setAttentes($attentes)
-            ->setBesoinsSpecifiques($besoinsSpecifiques)
-            ->setTelephone($telephone)
-            ->setStatut('en_attente');
+            ->setAttentes('' !== $attentesCompletes ? $attentesCompletes : null)
+            ->setBesoinsSpecifiques($aBesoinsSpecifiques)
+            ->setStatut('en_attente')
+            ->setDateEnvoi(new \DateTimeImmutable());
+
+        // Centres d'intérêt choisis -> table de liaison `inclu_type`.
+        foreach ($interets as $libelle) {
+            $typeActivite = $em->getRepository(TypeActivite::class)->findOneOrCreate($em, $libelle);
+            $simulation->addTypeActivite($typeActivite);
+        }
+
+        // Composition du groupe -> table de liaison `inclu_voyageur` (présence par catégorie,
+        // le nombre exact par catégorie n'a pas de colonne dans le schéma officiel).
+        $composition = [
+            'Bébé' => $bebes,
+            'Enfant' => $enfants,
+            'Adulte' => $adultes,
+            'Senior' => $seniors,
+        ];
+        foreach ($composition as $libelle => $nombre) {
+            if ($nombre > 0) {
+                $typeVoyageur = $em->getRepository(TypeVoyageur::class)->findOneOrCreate($em, $libelle);
+                $simulation->addVoyageur($typeVoyageur);
+            }
+        }
 
         $em->persist($simulation);
         $em->flush();

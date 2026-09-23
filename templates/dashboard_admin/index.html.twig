@@ -9,9 +9,9 @@
 {% block body_id %}page-dashboard{% endblock %}
 
 {% macro statut(s) %}
-    {% if s == 'validee' %}
+    {% if s == 'validé' %}
         <span style="color:#2e7d32; font-weight:bold;">✓ Validée</span>
-    {% elseif s == 'refusee' %}
+    {% elseif s == 'refusé' %}
         <span style="color:#c62828; font-weight:bold;">✗ Refusée</span>
     {% else %}
         <span style="color:#c5a065; font-weight:bold;">⏳ En attente</span>
@@ -36,17 +36,16 @@
             {% else %}
                 {% for d in demandes %}
                     <div class="carte-membre">
-                        <h3>{{ d.destination }}</h3>
+                        <h3>{{ d.destinationRef.ville }}</h3>
                         <p><strong>Client :</strong>
-                            {{ d.user.nom }}
-                            ({{ d.user.email }})
+                            {{ d.user ? d.user.nom : 'Compte supprimé' }}
+                            {% if d.user %}({{ d.user.email }}){% endif %}
                         </p>
                         <p><strong>Période :</strong>
                             du {{ d.dateDepart|date('d/m/Y') }}
                             au {{ d.dateRetour|date('d/m/Y') }}
                         </p>
                         <p><strong>Budget :</strong> {{ d.budget|number_format(0, ',', ' ') }} €</p>
-                        <p><strong>Voyageurs :</strong> {{ d.voyageurs }}</p>
                         <p><strong>Statut actuel :</strong> {{ macros.statut(d.statut) }}</p>
 
                         <div class="actions-simu">
@@ -56,37 +55,41 @@
 
                             <form action="{{ path('app_dashboard_admin_statut', {id: d.id}) }}" method="POST" style="display:inline;">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token('changer_statut_' ~ d.id) }}">
-                                <button type="submit" name="statut" value="validee" class="btn-simu">Valider</button>
-                                <button type="submit" name="statut" value="refusee" class="btn-outline-simu">Refuser</button>
+                                <button type="submit" name="statut" value="validé" class="btn-simu">Valider</button>
+                                <button type="submit" name="statut" value="refusé" class="btn-outline-simu">Refuser</button>
                             </form>
                         </div>
 
                         <div id="details-{{ d.id }}" class="details-hidden simulation-item">
-                            <p><strong>Région :</strong> {{ d.region }}</p>
+                            <p><strong>Région :</strong> {{ d.destinationRef.region }}</p>
                             <p><strong>Type de séjour :</strong> {{ d.typeSejour }}</p>
-                            <p><strong>Transport :</strong> {{ d.transport }}</p>
+                            <p><strong>Transport :</strong> {{ d.transportRef.libelle }}</p>
                             <p><strong>Ville de départ :</strong> {{ d.villeDepart }}</p>
                             <p><strong>Ville d'arrivée :</strong> {{ d.villeArrivee }}</p>
-                            <p><strong>Composition :</strong>
-                                {{ d.bebes }} bébé(s),
-                                {{ d.enfants }} enfant(s),
-                                {{ d.adultes }} adulte(s),
-                                {{ d.seniors }} senior(s)
+                            <p><strong>Composition du groupe :</strong>
+                                {% if d.voyageursList is empty %}
+                                    Non précisé
+                                {% else %}
+                                    {% for v in d.voyageursList %}{{ v.libelle }}{{ not loop.last ? ', ' }}{% endfor %}
+                                {% endif %}
                             </p>
-                            <p><strong>Animaux :</strong> {{ d.animaux ?: 'Aucun' }}</p>
-                            <p><strong>Hébergement :</strong> {{ d.hebergement }}</p>
-                            <p><strong>Rythme souhaité :</strong> {{ d.rythme|capitalize }}</p>
+                            <p><strong>Hébergement :</strong> {{ d.logement.libelle }}</p>
+                            <p><strong>Rythme souhaité :</strong> {{ d.theme.libelle|capitalize }}</p>
                             <p><strong>Centres d'intérêt :</strong>
-                                {{ d.interets ? d.interets|replace({',': ', '}) : 'Non précisé' }}
+                                {% if d.typeActivites is empty %}
+                                    Non précisé
+                                {% else %}
+                                    {% for t in d.typeActivites %}{{ t.libelle }}{{ not loop.last ? ', ' }}{% endfor %}
+                                {% endif %}
                             </p>
-                            {% if d.besoinsSpecifiques %}
-                                <p><strong>Besoins spécifiques :</strong> {{ d.besoinsSpecifiques|nl2br }}</p>
-                            {% endif %}
+                            <p><strong>Besoins spécifiques signalés :</strong> {{ d.besoinsSpecifiques ? 'Oui' : 'Non' }}</p>
                             {% if d.attentes %}
                                 <p><strong>Autres attentes :</strong> {{ d.attentes|nl2br }}</p>
                             {% endif %}
-                            <p><strong>Téléphone :</strong> {{ d.telephone }}</p>
-                            <p><strong>Envoyée le :</strong> {{ d.dateEnvoi|date('d/m/Y à H:i') }}</p>
+                            {% if d.user and d.user.telephone %}
+                                <p><strong>Téléphone du client :</strong> {{ d.user.telephone }}</p>
+                            {% endif %}
+                            <p><strong>Envoyée le :</strong> {{ d.dateEnvoi|date('d/m/Y') }}</p>
                         </div>
                     </div>
                 {% endfor %}

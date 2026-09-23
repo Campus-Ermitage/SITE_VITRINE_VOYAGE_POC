@@ -27,7 +27,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column(name: 'IdUser')]
+    #[ORM\Column(name: 'IdUser', type: Types::INTEGER)]
     private ?int $id = null;
 
     #[ORM\Column(name: 'Nom', length: 100)]
