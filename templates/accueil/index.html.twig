@@ -1,0 +1,83 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Voyage POC - Vos escapades dans le Sud de la France{% endblock %}
+
+{% block meta %}
+    <meta name="description" content="Des voyages sur-mesure en Provence, Côte d'Azur, Pays Basque, Occitanie et Corse, pensés pour vous par une passionnée du Sud.">
+{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/accueil.css') }}">
+{% endblock %}
+
+{% block body_id %}page-accueil{% endblock %}
+
+{% block body %}
+    <header class="banniere-principale">
+        <div class="overlay-banniere"></div>
+        <div class="contenu-banniere">
+            <span class="badge-region">☀︎ Spécialiste du Sud de la France</span>
+            {% for message in app.flashes('succes') %}
+                <p class="message-flash-accueil">{{ message }}</p>
+            {% endfor %}
+            <h1 class="titre-banniere">Le Sud de la France,<br>comme vous l'imaginez.</h1>
+            <p class="sous-titre">De la lavande de Provence aux calanques de la Côte d'Azur, en passant par le Pays Basque et la Corse : des voyages 100% sur-mesure, pensés pour votre rythme et votre budget.</p>
+            <div class="actions-banniere">
+                <a href="{{ path('app_simulateur_rapide') }}" class="btn-simu">Simuler mon voyage ➜</a>
+                <a href="#partie-concept" class="btn-outline-simu">En savoir plus</a>
+            </div>
+        </div>
+    </header>
+
+    <section id="partie-concept" class="section-principale">
+        <div class="conteneur">
+            <div class="contenu-concept">
+                <div class="image-concept">
+                    <img src="{{ asset('images/photo_profil.jpg') }}" alt="Fondatrice de Voyage POC" class="image-concept-photo">
+                    <h4>Camille, fondatrice</h4>
+                    <p class="petit-texte">Née à Aix-en-Provence, amoureuse du Sud depuis toujours.</p>
+                </div>
+                <div class="texte-concept">
+                    <h2>Une vision humaine du voyage</h2>
+                    <p>J'ai grandi entre les collines de Provence et les plages de la Côte d'Azur. Après plusieurs années à organiser les voyages de mes proches "juste pour le plaisir", j'ai décidé d'en faire mon métier : faire découvrir le Sud que j'aime, loin des clichés touristiques.</p>
+                    <p>Chaque itinéraire que je conçois est une création artisanale : je connais personnellement les petites adresses, les villages encore préservés et les meilleures périodes pour éviter la foule. Ici, pas de catalogue impersonnel — juste votre voyage, pensé pour vous.</p>
+                    <ul class="liste-avantages">
+                        <li><strong>✓</strong> Pas de frais cachés</li>
+                        <li><strong>✓</strong> Accompagnement 100% personnalisé par une locale du Sud</li>
+                        <li><strong>✓</strong> Respect de votre budget</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="partie-personas" class="section-principale" style="background-color: var(--beige-clair);">
+        <div class="conteneur">
+            <h2 class="titre-section texte-centre" style="display:block;">Quel voyageur êtes-vous ?</h2>
+            <p class="texte-centre texte-gris" style="margin-bottom:40px;">Quel que soit votre profil, on construit un voyage qui vous ressemble.</p>
+
+            <div class="grille-personas">
+                <div class="carte-persona">
+                    <div class="icone-persona">🌿</div>
+                    <h3>L'évadé(e) du quotidien</h3>
+                    <p class="petit-texte">En couple ou entre amis, vous cherchez à déconnecter le temps d'un week-end en Provence ou au Pays Basque, entre nature et bonnes tables.</p>
+                </div>
+                <div class="carte-persona">
+                    <div class="icone-persona">👨‍👩‍👧‍👦</div>
+                    <h3>La famille en itinérance</h3>
+                    <p class="petit-texte">Vous voyagez avec des enfants (ou des bébés !) et cherchez un rythme adapté, des hébergements confortables et des activités pour tous les âges.</p>
+                </div>
+                <div class="carte-persona">
+                    <div class="icone-persona">🥾</div>
+                    <h3>L'aventurier(ère) actif</h3>
+                    <p class="petit-texte">Randonnée dans les calanques, vélo en Occitanie, kayak en Corse : vous voulez un voyage sportif, pensé pour l'action.</p>
+                </div>
+                <div class="carte-persona">
+                    <div class="icone-persona">🍷</div>
+                    <h3>Le senior curieux</h3>
+                    <p class="petit-texte">Vous avez le temps et l'envie de prendre votre temps : visites guidées, gastronomie, patrimoine et confort sont vos priorités.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

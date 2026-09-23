@@ -1,0 +1,155 @@
+/* --- Bannière --- */
+.banniere-principale {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.1)), url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?ixlib=rb-4.0.3&auto=format&fit=crop&w=2021&q=80');
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    margin-top: 70px;
+}
+
+.overlay-banniere {
+    background: linear-gradient(90deg, rgba(253,251,247,0.9) 0%, rgba(253,251,247,0.6) 60%, transparent 100%);
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 1;
+}
+
+.contenu-banniere {
+    position: relative;
+    z-index: 2;
+    max-width: 600px;
+    padding: 0 20px;
+}
+
+.titre-banniere {
+    font-size: 2.6rem;
+    margin-bottom: 15px;
+    line-height: 1.2;
+}
+
+.sous-titre {
+    font-size: 1.1rem;
+    margin-bottom: 25px;
+    color: #666;
+}
+
+.actions-banniere {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.actions-banniere .btn-simu {
+    background-color: var(--noir);
+    color: white;
+}
+
+/* --- Concept --- */
+.contenu-concept {
+    display: flex;
+    gap: 40px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.image-concept {
+    width: 100%;
+    height: auto;
+    max-width: 300px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.image-concept-photo {
+    width: 220px;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 50%;
+    margin: 0 auto 15px;
+    display: block;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+}
+
+.texte-concept {
+    flex: 2;
+    min-width: 300px;
+}
+
+.liste-avantages {
+    margin-top: 20px;
+    padding-left: 20px;
+}
+
+.liste-avantages li {
+    margin-bottom: 10px;
+}
+
+.liste-avantages strong {
+    color: var(--dore);
+    margin-right: 6px;
+}
+
+/* --- Personas --- */
+.grille-personas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 25px;
+}
+
+.carte-persona {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    text-align: center;
+    transition: 0.25s;
+}
+
+.carte-persona:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+}
+
+.icone-persona {
+    font-size: 2.2rem;
+    margin-bottom: 12px;
+}
+
+.carte-persona h3 {
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+}
+
+.badge-region {
+    display: inline-block;
+    background: var(--terracotta);
+    color: white;
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+/* --- Mobile --- */
+@media (max-width: 768px) {
+    .grille-personas { grid-template-columns: 1fr; }
+    .etapes-progression { gap: 10px; }
+    .contenu-banniere { padding: 0 15px; }
+    .titre-banniere { font-size: 2.1rem; }
+    .actions-banniere { flex-direction: column; align-items: flex-start; }
+    .contenu-concept { flex-direction: column; }
+}
+
+.message-flash-accueil {
+    display: inline-block;
+    margin-bottom: 15px;
+    padding: 8px 18px;
+    border-radius: 50px;
+    background-color: #e8f5e9;
+    color: #2e7d32;
+    font-weight: bold;
+}

@@ -1,0 +1,89 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon profil - Voyage POC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/login.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/profil.css') }}">
+{% endblock %}
+
+{% block body %}
+    <section class="section-principale" style="padding-top: 120px;">
+        <div class="conteneur">
+            <div class="texte-centre">
+                <h2 class="titre-section">Mon profil</h2>
+                <p class="texte-gris">Membre depuis le {{ app.user.dateInscription|date('d/m/Y') }}</p>
+            </div>
+
+            {% for message in app.flashes('succes') %}
+                <p class="texte-centre" style="color:#2e7d32; font-weight:bold;">{{ message }}</p>
+            {% endfor %}
+            {% for message in app.flashes('erreur') %}
+                <p class="texte-centre" style="color:#c62828; font-weight:bold;">{{ message }}</p>
+            {% endfor %}
+
+            <form action="{{ path('app_profil_infos') }}" method="POST" class="form-simu">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token('profil_infos') }}">
+                <h3 class="titre-bloc-profil">Mes informations</h3>
+
+                <div class="groupe-champ">
+                    <label for="nom">Nom complet</label>
+                    <input type="text" id="nom" name="nom" value="{{ app.user.nom }}" maxlength="100" required>
+                </div>
+
+                <div class="groupe-champ">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" value="{{ app.user.email }}" maxlength="150" required>
+                </div>
+
+                <div class="texte-centre">
+                    <button type="submit" class="btn-simu">Enregistrer</button>
+                </div>
+            </form>
+
+            <form action="{{ path('app_profil_mot_de_passe') }}" method="POST" class="form-simu">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token('profil_mot_de_passe') }}">
+                <h3 class="titre-bloc-profil">Changer mon mot de passe</h3>
+
+                <div class="groupe-champ">
+                    <label for="password_actuel">Mot de passe actuel</label>
+                    <input type="password" id="password_actuel" name="password_actuel" autocomplete="current-password" required>
+                </div>
+
+                <div class="groupe-champ">
+                    <label for="password">Nouveau mot de passe</label>
+                    <input type="password" id="password" name="password" minlength="6" autocomplete="new-password" required>
+                </div>
+
+                <div class="groupe-champ">
+                    <label for="password2">Confirmer le nouveau mot de passe</label>
+                    <input type="password" id="password2" name="password2" minlength="6" autocomplete="new-password" required>
+                </div>
+
+                <div class="texte-centre">
+                    <button type="submit" class="btn-simu">Modifier le mot de passe</button>
+                </div>
+            </form>
+
+            {% if not app.user.admin %}
+                <form action="{{ path('app_profil_supprimer') }}" method="POST" class="form-simu zone-danger"
+                      onsubmit="return confirm('Supprimer définitivement votre compte et toutes vos simulations ? Cette action est irréversible.');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token('profil_supprimer') }}">
+                    <h3 class="titre-bloc-profil">Supprimer mon compte</h3>
+                    <p class="texte-gris" style="margin-bottom:15px;">
+                        Votre compte et toutes vos demandes de voyage seront définitivement supprimés.
+                    </p>
+
+                    <div class="groupe-champ">
+                        <label for="password_suppression">Mot de passe (pour confirmer)</label>
+                        <input type="password" id="password_suppression" name="password" autocomplete="current-password" required>
+                    </div>
+
+                    <div class="texte-centre">
+                        <button type="submit" class="btn-supprimer-compte">Supprimer mon compte</button>
+                    </div>
+                </form>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

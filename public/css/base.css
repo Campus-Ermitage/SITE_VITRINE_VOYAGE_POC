@@ -1,0 +1,308 @@
+/* --- Couleurs --- */
+:root {
+    --beige: #fdfbf7;
+    --beige-clair: #ede8df;
+    --dore: #c5a065;
+    --noir: #2c2c2c;
+    --texte: #555555;
+    --terracotta: #c9683b;
+    --lavande: #8e7cc3;
+    --azur: #2f6690;
+}
+
+/* --- Base --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--texte);
+    background-color: var(--beige);
+    line-height: 1.6;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+h1, h2, h3 {
+    font-family: Georgia, 'Times New Roman', serif;
+    color: var(--noir);
+    font-weight: bold;
+}
+
+.conteneur {
+    width: 90%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 15px;
+}
+
+.texte-centre {
+    text-align: center;
+}
+
+.texte-gris {
+    color: #777;
+}
+
+.petit-texte {
+    font-size: 0.9rem;
+    color: #888;
+}
+
+/* --- Navbar --- */
+.navbar-principal {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    background-color: rgba(253, 251, 247, 0.95);
+    padding: 15px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    z-index: 1000;
+}
+
+.nav-contenu {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0 30px;
+    box-sizing: border-box;
+}
+
+.logo {
+    font-family: Georgia, serif;
+    font-size: 1.4rem;
+    font-weight: bold;
+    color: var(--noir);
+}
+
+.menu-nav {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    gap: 20px;
+}
+
+.menu-nav li {
+    display: flex;
+    align-items: center;
+}
+
+.menu-nav a {
+    text-decoration: none;
+    font-weight: 600;
+    color: var(--noir);
+    padding: 6px 12px;
+    border-radius: 4px;
+}
+
+.menu-nav a:hover,
+.lien-actif {
+    color: var(--dore);
+}
+
+/* --- Boutons --- */
+.btn-simu,
+.btn-outline-simu {
+    display: inline-block;
+    padding: 10px 22px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 600;
+    border: 1px solid var(--noir);
+    cursor: pointer;
+}
+
+.menu-nav .btn-simu {
+    background-color: var(--noir);
+    color: white;
+    border-radius: 150px;
+}
+
+.btn-simu {
+    background-color: var(--noir);
+    color: white;
+}
+
+.btn-simu:hover {
+    background-color: transparent;
+    color: var(--noir);
+    transform: translateY(-2px);
+}
+
+.btn-outline-simu {
+    background-color: transparent;
+    color: var(--noir);
+}
+
+.btn-outline-simu:hover {
+    background-color: var(--noir);
+    color: white;
+}
+
+/* --- Sections génériques --- */
+.section-principale {
+    padding: 60px 0;
+    flex: 1 0 auto;
+}
+
+.titre-section {
+    font-size: 2.2rem;
+    text-align: center;
+    margin-bottom: 40px;
+    position: relative;
+    display: inline-block;
+}
+
+.titre-section::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 3px;
+    background-color: var(--dore);
+    margin: 12px auto 0;
+}
+
+/* --- Formulaires (communs à tous les formulaires du site) --- */
+.form-simu {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.groupe-champ {
+    margin-bottom: 20px;
+}
+
+.groupe-champ label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: var(--noir);
+}
+
+.groupe-champ input,
+.groupe-champ select,
+.groupe-champ textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+.groupe-champ textarea {
+    resize: vertical;
+    min-height: 90px;
+    line-height: 1.5;
+}
+
+.groupe-dates,
+.groupe-budget-voyageurs {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.groupe-dates > .groupe-champ,
+.groupe-budget-voyageurs > .groupe-champ {
+    flex: 1;
+    min-width: 200px;
+}
+
+.case-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-weight: normal;
+    background: var(--beige-clair);
+    padding: 12px 16px;
+    border-radius: 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    text-align: left;
+}
+
+.case-checkbox input[type="checkbox"] {
+    width: auto;
+    flex-shrink: 0;
+    margin-top: 3px;
+    accent-color: var(--terracotta);
+    cursor: pointer;
+}
+
+/* --- Étapes de progression (simulateur) --- */
+.etapes-progression {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.etape {
+    padding: 8px 18px;
+    border-radius: 50px;
+    background: var(--beige-clair);
+    color: #999;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.etape.active {
+    background: var(--noir);
+    color: white;
+}
+
+.etape.fait {
+    background: #dff5e1;
+    color: #2e7d32;
+}
+
+/* --- Footer --- */
+.pied-de-page {
+    background-color: var(--noir);
+    color: rgba(255,255,255,0.7);
+    padding: 15px 0;
+    margin-top: auto;
+    font-size: 0.95rem;
+    text-align: center;
+}
+
+/* --- Indicateur admin dans la navbar --- */
+.navbar-admin {
+    border-bottom: 3px solid var(--dore);
+}
+
+.badge-admin {
+    display: inline-block;
+    background-color: var(--dore);
+    color: var(--noir);
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 3px 10px;
+    border-radius: 50px;
+    margin-left: 10px;
+    vertical-align: middle;
+}
+
+/* --- Mobile --- */
+@media (max-width: 768px) {
+    .menu-nav { gap: 10px; }
+}

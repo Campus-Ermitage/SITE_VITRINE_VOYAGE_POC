@@ -1,0 +1,50 @@
+#page-simu .section-principale {
+    padding-top: 120px;
+}
+
+#zone-simu {
+    background-color: var(--beige-clair);
+}
+
+.entete-simu {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.entete-simu p {
+    font-size: 1.1rem;
+    color: #666;
+}
+
+.conteneur-simu {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+}
+
+.form-simu {
+    flex: 2;
+    min-width: 300px;
+}
+
+.carte-apercu {
+    background-color: var(--noir);
+    color: var(--beige);
+    padding: 25px;
+    border-radius: 15px;
+    flex: 1;
+    min-width: 250px;
+    position: sticky;
+    top: 100px;
+}
+
+.carte-apercu h3 {
+    margin-bottom: 20px;
+    color: var(--dore);
+}
+
+/* --- Mobile --- */
+@media (max-width: 768px) {
+    .conteneur-simu { flex-direction: column; }
+    .carte-apercu { position: static; }
+}

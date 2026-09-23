@@ -1,0 +1,17 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+    csrf_protection: true
+    session:
+        cookie_secure: auto
+        cookie_samesite: lax
+        # Timeout d'inactivité serveur : identique à l'ancien includes/verif-session.php (15 min)
+        gc_maxlifetime: 900
+        cookie_lifetime: 0
+    php_errors:
+        log: true
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file
