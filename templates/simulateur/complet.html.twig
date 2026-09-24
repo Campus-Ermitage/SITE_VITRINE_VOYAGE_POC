@@ -101,16 +101,15 @@
                     </div>
 
                     <div class="groupe-champ">
-                        <label>Ville d'arrivée</label>
-                        {% if villesDisponibles %}
-                            <select name="ville_arrivee" required>
-                                <option value="">-- Choisir une ville en {{ simuPrelim.destination }} --</option>
-                                {% for ville in villesDisponibles %}
-                                    <option value="{{ ville }}">{{ ville }}</option>
-                                {% endfor %}
-                            </select>
-                        {% else %}
-                            <input type="text" name="ville_arrivee" placeholder="Ex : Tokyo" maxlength="100" required>
+                        <label for="destination">Ville d'arrivée</label>
+                        <select id="destination" name="destination" required>
+                            <option value="">-- Choisir une ville en {{ simuPrelim.destination }} --</option>
+                            {% for destination in destinationsDisponibles %}
+                                <option value="{{ destination.id }}">{{ destination.ville }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if destinationsDisponibles is empty %}
+                            <p class="petit-texte">Aucune ville n'est encore proposée pour cette région. <a href="{{ path('app_simulateur_rapide') }}">Choisir une autre région</a>.</p>
                         {% endif %}
                     </div>
 

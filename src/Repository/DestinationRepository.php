@@ -4,7 +4,6 @@ namespace App\Repository;
 
 use App\Entity\Destination;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -17,17 +16,21 @@ class DestinationRepository extends ServiceEntityRepository
         parent::__construct($registry, Destination::class);
     }
 
-    /** Réutilise la destination existante (même ville) ou en crée une nouvelle. */
-    public function findOneOrCreate(EntityManagerInterface $em, string $ville, ?string $region): Destination
+    /**
+     * Régions distinctes présentes dans la table `destination`, triées par ordre alphabétique.
+     *
+     * @return string[]
+     */
+    public function findRegions(): array
     {
-        $destination = $this->findOneBy(['ville' => $ville]);
-        if ($destination) {
-            return $destination;
-        }
+        $lignes = $this->createQueryBuilder('d')
+            ->select('DISTINCT d.region')
+            ->where('d.region IS NOT NULL')
+            ->andWhere("d.region <> ''")
+            ->orderBy('d.region', 'ASC')
+            ->getQuery()
+            ->getScalarResult();
 
-        $destination = (new Destination())->setVille($ville)->setRegion($region);
-        $em->persist($destination);
-
-        return $destination;
+        return array_column($lignes, 'region');
     }
 }

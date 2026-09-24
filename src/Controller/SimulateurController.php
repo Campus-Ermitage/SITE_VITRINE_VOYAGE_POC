@@ -10,6 +10,7 @@ use App\Entity\Transport;
 use App\Entity\TypeActivite;
 use App\Entity\TypeVoyageur;
 use App\Entity\User;
+use App\Repository\DestinationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,34 +21,22 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 // Routes déclarées dans config/routes.yaml
 class SimulateurController extends AbstractController
 {
-    /** Régions autorisées (liste blanche, identique à l'ancien projet). */
-    private const REGIONS = [
-        'provence' => 'Provence',
-        'cote-azur' => "Côte d'Azur",
-        'pays-basque' => 'Pays Basque',
-        'occitanie' => 'Occitanie',
-        'corse' => 'Corse',
-    ];
-
     private const TYPES_SEJOUR = ['aventure', 'nature', 'sportif', 'itinerance'];
     private const TRANSPORTS = ['avion', 'voiture', 'train', 'velo'];
     private const HEBERGEMENTS = ['hotel', 'camping_luxe', 'tente', 'maison'];
     private const RYTHMES = ['tranquille', 'modere', 'soutenu'];
     private const INTERETS = ['gastronomie', 'culture', 'nature', 'plage', 'sport', 'vie-nocturne'];
-    /** Villes d'arrivée proposées selon la région choisie à l'étape 1. */
-    private const VILLES_PAR_REGION = [
-        'provence' => ['Aix-en-Provence', 'Marseille', 'Avignon', 'Gordes', 'Arles'],
-        'cote-azur' => ['Nice', 'Cannes', 'Antibes', 'Saint-Tropez', 'Menton'],
-        'pays-basque' => ['Biarritz', 'Bayonne', 'Saint-Jean-de-Luz', 'Anglet', 'Hendaye'],
-        'occitanie' => ['Montpellier', 'Toulouse', 'Carcassonne', 'Nîmes', 'Perpignan'],
-        'corse' => ['Ajaccio', 'Bastia', 'Bonifacio', 'Porto-Vecchio', 'Calvi'],
-    ];
 
     // -----------------------------------------------------------------
     // Étape 1 : simulateur rapide
     // -----------------------------------------------------------------
-    public function rapide(Request $request, CsrfTokenManagerInterface $csrfTokenManager): Response
-    {
+    public function rapide(
+        Request $request,
+        CsrfTokenManagerInterface $csrfTokenManager,
+        DestinationRepository $destinationRepository,
+    ): Response {
+        // Régions proposées = régions présentes dans la table `destination` (liste blanche).
+        $regions = $destinationRepository->findRegions();
         $erreur = null;
         $resume = null;
 
@@ -59,25 +48,29 @@ class SimulateurController extends AbstractController
             } elseif (!$request->request->getBoolean('rgpd')) {
                 $erreur = "Merci d'accepter le traitement de vos données pour continuer.";
             } else {
-                [$erreur, $resume] = $this->traiterEtapeRapide($request);
+                [$erreur, $resume] = $this->traiterEtapeRapide($request, $regions);
             }
         }
 
         return $this->render('simulateur/rapide.html.twig', [
             'erreur' => $erreur,
             'resume' => $resume,
-            'regions' => self::REGIONS,
+            'regions' => $regions,
         ]);
     }
 
-    /** @return array{0: ?string, 1: ?array} [erreur, résumé] */
-    private function traiterEtapeRapide(Request $request): array
+    /**
+     * @param string[] $regions régions autorisées (issues de la table `destination`)
+     *
+     * @return array{0: ?string, 1: ?array} [erreur, résumé]
+     */
+    private function traiterEtapeRapide(Request $request, array $regions): array
     {
         $region = (string) $request->request->get('region', '');
-        if (!\array_key_exists($region, self::REGIONS)) {
+        if (!\in_array($region, $regions, true)) {
             return ['Merci de choisir une destination valide.', null];
         }
-        $destination = self::REGIONS[$region];
+        $destination = $region;
 
         $dateDepartStr = (string) $request->request->get('date-dep', '');
         $dateRetourStr = (string) $request->request->get('date-ret', '');
@@ -143,6 +136,7 @@ class SimulateurController extends AbstractController
         Request $request,
         CsrfTokenManagerInterface $csrfTokenManager,
         EntityManagerInterface $em,
+        DestinationRepository $destinationRepository,
     ): Response {
         if (!$this->getUser()) {
             return $this->redirectToRoute('app_login', ['continue' => 1]);
@@ -155,6 +149,11 @@ class SimulateurController extends AbstractController
         }
 
         $erreur = null;
+        // Villes d'arrivée proposées = destinations de la région choisie à l'étape 1.
+        $destinationsDisponibles = $destinationRepository->findBy(
+            ['region' => (string) $simuPrelim['region']],
+            ['ville' => 'ASC'],
+        );
 
         if ($request->isMethod('POST')) {
             $token = new CsrfToken('simulation_complete', (string) $request->request->get('csrf_token'));
@@ -162,7 +161,7 @@ class SimulateurController extends AbstractController
             if (!$csrfTokenManager->isTokenValid($token)) {
                 $erreur = 'Session expirée ou requête invalide. Merci de réessayer.';
             } else {
-                $erreur = $this->traiterEtapeComplete($request, $simuPrelim, $em);
+                $erreur = $this->traiterEtapeComplete($request, $simuPrelim, $destinationsDisponibles, $em);
                 if (null === $erreur) {
                     $session->remove('simulation_preliminaire');
 
@@ -179,11 +178,12 @@ class SimulateurController extends AbstractController
             'hebergements' => self::HEBERGEMENTS,
             'rythmes' => self::RYTHMES,
             'interetsDisponibles' => self::INTERETS,
-            'villesDisponibles' => self::VILLES_PAR_REGION[$simuPrelim['region']] ?? [],
+            'destinationsDisponibles' => $destinationsDisponibles,
         ]);
     }
 
-    private function traiterEtapeComplete(Request $request, array $simuPrelim, EntityManagerInterface $em): ?string
+    /** @param Destination[] $destinationsDisponibles destinations de la région choisie (table `destination`) */
+    private function traiterEtapeComplete(Request $request, array $simuPrelim, array $destinationsDisponibles, EntityManagerInterface $em): ?string
     {
         $bebes = filter_var($request->request->get('bebes'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 20]]);
         $enfants = filter_var($request->request->get('enfants'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 20]]);
@@ -218,18 +218,22 @@ class SimulateurController extends AbstractController
         }
 
         $villeDepart = trim((string) $request->request->get('ville_depart', ''));
-        $villeArrivee = trim((string) $request->request->get('ville_arrivee', ''));
         $regexVille = '/^[A-Za-zÀ-ÿ\s\-\']{2,100}$/u';
 
         if (!preg_match($regexVille, $villeDepart)) {
             return 'Ville de départ invalide.';
         }
-        if (!preg_match($regexVille, $villeArrivee)) {
-            return "Ville d'arrivée invalide.";
-        }
 
-        $villesDisponibles = self::VILLES_PAR_REGION[$simuPrelim['region']] ?? [];
-        if ($villesDisponibles && !\in_array($villeArrivee, $villesDisponibles, true)) {
+        // La liste déroulante envoie l'IdDestination : il doit appartenir à la région choisie.
+        $idDestination = $request->request->getInt('destination');
+        $destinationRef = null;
+        foreach ($destinationsDisponibles as $destination) {
+            if ($destination->getId() === $idDestination) {
+                $destinationRef = $destination;
+                break;
+            }
+        }
+        if (null === $destinationRef) {
             return "Merci de choisir une ville d'arrivée parmi la liste proposée.";
         }
 
@@ -282,9 +286,6 @@ class SimulateurController extends AbstractController
         $user->setTelephone($telephone);
 
         // --- Résolution des références vers les tables de la base officielle (find-or-create) ---
-        $destinationRef = $em->getRepository(Destination::class)
-            ->findOneOrCreate($em, $villeArrivee, self::REGIONS[$simuPrelim['region']] ?? null);
-
         // Pas de notion de "thème" dans le formulaire actuel : on y stocke le rythme de voyage,
         // qui est la donnée la plus proche d'une catégorisation globale du séjour (voir Simulation.php).
         $themeRef = $em->getRepository(Theme::class)->findOneOrCreate($em, $rythme);
@@ -314,7 +315,7 @@ class SimulateurController extends AbstractController
             ->setBudget((int) $simuPrelim['budget'])
             ->setTypeSejour($typeSejour)
             ->setVilleDepart($villeDepart)
-            ->setVilleArrivee($villeArrivee)
+            ->setVilleArrivee($destinationRef->getVille())
             ->setAttentes('' !== $attentesCompletes ? $attentesCompletes : null)
             ->setBesoinsSpecifiques($aBesoinsSpecifiques)
             ->setStatut('en_attente')
