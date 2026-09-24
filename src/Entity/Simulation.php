@@ -14,14 +14,9 @@ use Doctrine\ORM\Mapping\JoinTable;
  * Aligné sur la table `simulation` de docs/database/agence_voyage.sql (base officielle du projet).
  *
  * Champs qui n'ont pas de colonne dans ce schéma et qui ne sont donc plus persistés en l'état :
- * - composition détaillée bébés/enfants/adultes/seniors (nombre exact) : seule la présence de
- *   chaque catégorie est conservée, via la relation `voyageursList` (table `inclu_voyageur`) ;
- * - animaux, rythme du voyage : aucune colonne correspondante ; le rythme est réutilisé comme
- *   `theme` (voir plus bas), le champ "animaux" n'est pas conservé ;
+ * - rythme du voyage : aucune colonne correspondante ; il est réutilisé comme `theme` (voir plus bas) ;
  * - téléphone par simulation : il n'existe qu'un téléphone par compte utilisateur (table
  *   `utilisateur`, colonne `Telephone`) — c'est celui-ci qui est mis à jour par le contrôleur.
- * - le texte libre du champ "besoins spécifiques" : la colonne `Besoin_Specifique` est un
- *   booléen ; le texte, quand il existe, est ajouté à `Attentes` pour ne pas le perdre.
  *
  * Le champ `theme` (table `theme`, colonne NOT NULL) n'a pas d'équivalent direct dans le
  * formulaire actuel : on y stocke le rythme de voyage choisi (tranquille/modéré/soutenu), qui
@@ -67,12 +62,8 @@ class Simulation
     )]
     private Collection $typeActivites;
 
-    #[ORM\ManyToMany(targetEntity: TypeVoyageur::class)]
-    #[ORM\JoinTable(
-        name: 'inclu_voyageur',
-        joinColumns: [new JoinColumn(name: 'IdSimulation', referencedColumnName: 'IdSimulation')],
-        inverseJoinColumns: [new JoinColumn(name: 'IdVoyageur', referencedColumnName: 'IdVoyageur')]
-    )]
+    /** Composition du groupe : une ligne `inclu_voyageur` par catégorie, avec son nombre. */
+    #[ORM\OneToMany(mappedBy: 'simulation', targetEntity: IncluVoyageur::class, cascade: ['persist', 'remove'])]
     private Collection $voyageursList;
 
     #[ORM\Column(name: 'Date_soumission', type: Types::DATE_IMMUTABLE)]
@@ -87,8 +78,9 @@ class Simulation
     #[ORM\Column(name: 'Budget', type: Types::DECIMAL, precision: 10, scale: 2, nullable: true)]
     private ?string $budget = null;
 
-    #[ORM\Column(name: 'Type_Sejour', length: 100, nullable: true)]
-    private ?string $typeSejour = null;
+    #[ORM\ManyToOne(targetEntity: TypeSejour::class)]
+    #[ORM\JoinColumn(name: 'IdTypeSejour', referencedColumnName: 'IdTypeSejour', nullable: false)]
+    private ?TypeSejour $typeSejour = null;
 
     #[ORM\Column(name: 'Ville_Depart', length: 100, nullable: true)]
     private ?string $villeDepart = null;
@@ -97,11 +89,15 @@ class Simulation
     #[ORM\Column(name: 'Ville_Retour', length: 100, nullable: true)]
     private ?string $villeArrivee = null;
 
-    #[ORM\Column(name: 'Besoin_Specifique', type: Types::BOOLEAN, nullable: true)]
-    private ?bool $besoinsSpecifiques = null;
+    /** Description des besoins spécifiques (null = aucun besoin signalé). */
+    #[ORM\Column(name: 'Besoin_Specifique', type: Types::TEXT, nullable: true)]
+    private ?string $besoinsSpecifiques = null;
 
     #[ORM\Column(name: 'Attentes', type: Types::TEXT, nullable: true)]
     private ?string $attentes = null;
+
+    #[ORM\Column(name: 'Animaux', length: 100, nullable: true)]
+    private ?string $animaux = null;
 
     #[ORM\Column(name: 'Statut', length: 20)]
     private string $statut = 'en_attente';
@@ -230,12 +226,12 @@ class Simulation
         return $this;
     }
 
-    public function getTypeSejour(): ?string
+    public function getTypeSejour(): ?TypeSejour
     {
         return $this->typeSejour;
     }
 
-    public function setTypeSejour(?string $typeSejour): static
+    public function setTypeSejour(?TypeSejour $typeSejour): static
     {
         $this->typeSejour = $typeSejour;
 
@@ -266,12 +262,12 @@ class Simulation
         return $this;
     }
 
-    public function getBesoinsSpecifiques(): ?bool
+    public function getBesoinsSpecifiques(): ?string
     {
         return $this->besoinsSpecifiques;
     }
 
-    public function setBesoinsSpecifiques(?bool $besoinsSpecifiques): static
+    public function setBesoinsSpecifiques(?string $besoinsSpecifiques): static
     {
         $this->besoinsSpecifiques = $besoinsSpecifiques;
 
@@ -286,6 +282,18 @@ class Simulation
     public function setAttentes(?string $attentes): static
     {
         $this->attentes = $attentes;
+
+        return $this;
+    }
+
+    public function getAnimaux(): ?string
+    {
+        return $this->animaux;
+    }
+
+    public function setAnimaux(?string $animaux): static
+    {
+        $this->animaux = $animaux;
 
         return $this;
     }
@@ -339,25 +347,16 @@ class Simulation
     }
 
     /**
-     * @return Collection<int, TypeVoyageur>
+     * @return Collection<int, IncluVoyageur>
      */
     public function getVoyageursList(): Collection
     {
         return $this->voyageursList;
     }
 
-    public function addVoyageur(TypeVoyageur $typeVoyageur): static
+    public function addVoyageur(TypeVoyageur $typeVoyageur, int $nombre): static
     {
-        if (!$this->voyageursList->contains($typeVoyageur)) {
-            $this->voyageursList->add($typeVoyageur);
-        }
-
-        return $this;
-    }
-
-    public function removeVoyageur(TypeVoyageur $typeVoyageur): static
-    {
-        $this->voyageursList->removeElement($typeVoyageur);
+        $this->voyageursList->add(new IncluVoyageur($this, $typeVoyageur, $nombre));
 
         return $this;
     }

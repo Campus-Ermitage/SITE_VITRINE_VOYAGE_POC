@@ -77,10 +77,9 @@
                         <label>Type de séjour</label>
                         <select name="type_sejour" required>
                             <option value="">-- Choisir --</option>
-                            <option value="aventure">Aventure</option>
-                            <option value="nature">Nature</option>
-                            <option value="sportif">Sportif</option>
-                            <option value="itinerance">Itinérance</option>
+                            {% for typeSejour in typesSejour %}
+                                <option value="{{ typeSejour.id }}">{{ typeSejour.libelle }}</option>
+                            {% endfor %}
                         </select>
                     </div>
 
@@ -88,10 +87,9 @@
                         <label>Type de transport</label>
                         <select name="transport" required>
                             <option value="">-- Choisir --</option>
-                            <option value="avion">Avion</option>
-                            <option value="voiture">Voiture</option>
-                            <option value="train">Train</option>
-                            <option value="velo">Vélo</option>
+                            {% for transport in transports %}
+                                <option value="{{ transport.id }}">{{ transport.libelle }}</option>
+                            {% endfor %}
                         </select>
                     </div>
 
@@ -117,10 +115,9 @@
                         <label>Type d'hébergement</label>
                         <select name="hebergement" required>
                             <option value="">-- Choisir --</option>
-                            <option value="hotel">Hôtel</option>
-                            <option value="camping_luxe">Camping de luxe</option>
-                            <option value="tente">Sous tente</option>
-                            <option value="maison">Maison</option>
+                            {% for hebergement in hebergements %}
+                                <option value="{{ hebergement.id }}">{{ hebergement.libelle }}</option>
+                            {% endfor %}
                         </select>
                     </div>
                 </fieldset>
@@ -132,21 +129,19 @@
                     <div class="groupe-champ">
                         <label>Rythme souhaité</label>
                         <select name="rythme" required>
-                            <option value="tranquille">Tranquille — prendre son temps</option>
-                            <option value="modere" selected>Modéré — un bon équilibre</option>
-                            <option value="soutenu">Soutenu — profiter au maximum</option>
+                            <option value="">-- Choisir --</option>
+                            {% for rythme in rythmes %}
+                                <option value="{{ rythme.id }}">{{ rythme.libelle }}</option>
+                            {% endfor %}
                         </select>
                     </div>
 
                     <div class="groupe-champ">
                         <label>Ce qui vous ferait plaisir (plusieurs choix possibles)</label>
                         <div class="groupe-checkbox">
-                            <label class="case-checkbox"><input type="checkbox" name="interets[]" value="gastronomie"> Gastronomie</label>
-                            <label class="case-checkbox"><input type="checkbox" name="interets[]" value="culture"> Culture &amp; patrimoine</label>
-                            <label class="case-checkbox"><input type="checkbox" name="interets[]" value="nature"> Nature &amp; randonnée</label>
-                            <label class="case-checkbox"><input type="checkbox" name="interets[]" value="plage"> Plage &amp; farniente</label>
-                            <label class="case-checkbox"><input type="checkbox" name="interets[]" value="sport"> Activités sportives</label>
-                            <label class="case-checkbox"><input type="checkbox" name="interets[]" value="vie-nocturne"> Vie nocturne</label>
+                            {% for interet in interetsDisponibles %}
+                                <label class="case-checkbox"><input type="checkbox" name="interets[]" value="{{ interet.id }}"> {{ interet.libelle }}</label>
+                            {% endfor %}
                         </div>
                     </div>
 

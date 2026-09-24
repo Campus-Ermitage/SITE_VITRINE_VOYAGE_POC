@@ -62,7 +62,7 @@
 
                         <div id="details-{{ d.id }}" class="details-hidden simulation-item">
                             <p><strong>Région :</strong> {{ d.destinationRef.region }}</p>
-                            <p><strong>Type de séjour :</strong> {{ d.typeSejour }}</p>
+                            <p><strong>Type de séjour :</strong> {{ d.typeSejour.libelle }}</p>
                             <p><strong>Transport :</strong> {{ d.transportRef.libelle }}</p>
                             <p><strong>Ville de départ :</strong> {{ d.villeDepart }}</p>
                             <p><strong>Ville d'arrivée :</strong> {{ d.villeArrivee }}</p>
@@ -70,11 +70,11 @@
                                 {% if d.voyageursList is empty %}
                                     Non précisé
                                 {% else %}
-                                    {% for v in d.voyageursList %}{{ v.libelle }}{{ not loop.last ? ', ' }}{% endfor %}
+                                    {% for v in d.voyageursList %}{{ v.nbreVoyageur }} {{ v.voyageur.libelle }}{{ not loop.last ? ', ' }}{% endfor %}
                                 {% endif %}
                             </p>
                             <p><strong>Hébergement :</strong> {{ d.logement.libelle }}</p>
-                            <p><strong>Rythme souhaité :</strong> {{ d.theme.libelle|capitalize }}</p>
+                            <p><strong>Rythme souhaité :</strong> {{ d.theme.libelle }}</p>
                             <p><strong>Centres d'intérêt :</strong>
                                 {% if d.typeActivites is empty %}
                                     Non précisé
@@ -82,7 +82,8 @@
                                     {% for t in d.typeActivites %}{{ t.libelle }}{{ not loop.last ? ', ' }}{% endfor %}
                                 {% endif %}
                             </p>
-                            <p><strong>Besoins spécifiques signalés :</strong> {{ d.besoinsSpecifiques ? 'Oui' : 'Non' }}</p>
+                            <p><strong>Animaux :</strong> {{ d.animaux ?: 'Aucun' }}</p>
+                            <p><strong>Besoins spécifiques :</strong> {{ d.besoinsSpecifiques ? d.besoinsSpecifiques|nl2br : 'Aucun' }}</p>
                             {% if d.attentes %}
                                 <p><strong>Autres attentes :</strong> {{ d.attentes|nl2br }}</p>
                             {% endif %}
