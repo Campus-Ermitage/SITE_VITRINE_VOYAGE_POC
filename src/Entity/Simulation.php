@@ -96,6 +96,9 @@ class Simulation
     #[ORM\Column(name: 'Attentes', type: Types::TEXT, nullable: true)]
     private ?string $attentes = null;
 
+    #[ORM\Column(name: 'Animaux', length: 100, nullable: true)]
+    private ?string $animaux = null;
+
     #[ORM\Column(name: 'Statut', length: 20)]
     private string $statut = 'en_attente';
 
@@ -279,6 +282,18 @@ class Simulation
     public function setAttentes(?string $attentes): static
     {
         $this->attentes = $attentes;
+
+        return $this;
+    }
+
+    public function getAnimaux(): ?string
+    {
+        return $this->animaux;
+    }
+
+    public function setAnimaux(?string $animaux): static
+    {
+        $this->animaux = $animaux;
 
         return $this;
     }
