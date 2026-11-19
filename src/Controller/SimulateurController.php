@@ -8,8 +8,10 @@ use App\Entity\Simulation;
 use App\Entity\Theme;
 use App\Entity\Transport;
 use App\Entity\TypeActivite;
+use App\Entity\TypeSejour;
 use App\Entity\TypeVoyageur;
 use App\Entity\User;
+use App\Repository\DestinationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,34 +22,16 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 // Routes déclarées dans config/routes.yaml
 class SimulateurController extends AbstractController
 {
-    /** Régions autorisées (liste blanche, identique à l'ancien projet). */
-    private const REGIONS = [
-        'provence' => 'Provence',
-        'cote-azur' => "Côte d'Azur",
-        'pays-basque' => 'Pays Basque',
-        'occitanie' => 'Occitanie',
-        'corse' => 'Corse',
-    ];
-
-    private const TYPES_SEJOUR = ['aventure', 'nature', 'sportif', 'itinerance'];
-    private const TRANSPORTS = ['avion', 'voiture', 'train', 'velo'];
-    private const HEBERGEMENTS = ['hotel', 'camping_luxe', 'tente', 'maison'];
-    private const RYTHMES = ['tranquille', 'modere', 'soutenu'];
-    private const INTERETS = ['gastronomie', 'culture', 'nature', 'plage', 'sport', 'vie-nocturne'];
-    /** Villes d'arrivée proposées selon la région choisie à l'étape 1. */
-    private const VILLES_PAR_REGION = [
-        'provence' => ['Aix-en-Provence', 'Marseille', 'Avignon', 'Gordes', 'Arles'],
-        'cote-azur' => ['Nice', 'Cannes', 'Antibes', 'Saint-Tropez', 'Menton'],
-        'pays-basque' => ['Biarritz', 'Bayonne', 'Saint-Jean-de-Luz', 'Anglet', 'Hendaye'],
-        'occitanie' => ['Montpellier', 'Toulouse', 'Carcassonne', 'Nîmes', 'Perpignan'],
-        'corse' => ['Ajaccio', 'Bastia', 'Bonifacio', 'Porto-Vecchio', 'Calvi'],
-    ];
-
     // -----------------------------------------------------------------
     // Étape 1 : simulateur rapide
     // -----------------------------------------------------------------
-    public function rapide(Request $request, CsrfTokenManagerInterface $csrfTokenManager): Response
-    {
+    public function rapide(
+        Request $request,
+        CsrfTokenManagerInterface $csrfTokenManager,
+        DestinationRepository $destinationRepository,
+    ): Response {
+        // Régions proposées = régions présentes dans la table `destination` (liste blanche).
+        $regions = $destinationRepository->findRegions();
         $erreur = null;
         $resume = null;
 
@@ -59,25 +43,29 @@ class SimulateurController extends AbstractController
             } elseif (!$request->request->getBoolean('rgpd')) {
                 $erreur = "Merci d'accepter le traitement de vos données pour continuer.";
             } else {
-                [$erreur, $resume] = $this->traiterEtapeRapide($request);
+                [$erreur, $resume] = $this->traiterEtapeRapide($request, $regions);
             }
         }
 
         return $this->render('simulateur/rapide.html.twig', [
             'erreur' => $erreur,
             'resume' => $resume,
-            'regions' => self::REGIONS,
+            'regions' => $regions,
         ]);
     }
 
-    /** @return array{0: ?string, 1: ?array} [erreur, résumé] */
-    private function traiterEtapeRapide(Request $request): array
+    /**
+     * @param string[] $regions régions autorisées (issues de la table `destination`)
+     *
+     * @return array{0: ?string, 1: ?array} [erreur, résumé]
+     */
+    private function traiterEtapeRapide(Request $request, array $regions): array
     {
         $region = (string) $request->request->get('region', '');
-        if (!\array_key_exists($region, self::REGIONS)) {
+        if (!\in_array($region, $regions, true)) {
             return ['Merci de choisir une destination valide.', null];
         }
-        $destination = self::REGIONS[$region];
+        $destination = $region;
 
         $dateDepartStr = (string) $request->request->get('date-dep', '');
         $dateRetourStr = (string) $request->request->get('date-ret', '');
@@ -143,6 +131,7 @@ class SimulateurController extends AbstractController
         Request $request,
         CsrfTokenManagerInterface $csrfTokenManager,
         EntityManagerInterface $em,
+        DestinationRepository $destinationRepository,
     ): Response {
         if (!$this->getUser()) {
             return $this->redirectToRoute('app_login', ['continue' => 1]);
@@ -155,6 +144,11 @@ class SimulateurController extends AbstractController
         }
 
         $erreur = null;
+        // Villes d'arrivée proposées = destinations de la région choisie à l'étape 1.
+        $destinationsDisponibles = $destinationRepository->findBy(
+            ['region' => (string) $simuPrelim['region']],
+            ['ville' => 'ASC'],
+        );
 
         if ($request->isMethod('POST')) {
             $token = new CsrfToken('simulation_complete', (string) $request->request->get('csrf_token'));
@@ -162,7 +156,7 @@ class SimulateurController extends AbstractController
             if (!$csrfTokenManager->isTokenValid($token)) {
                 $erreur = 'Session expirée ou requête invalide. Merci de réessayer.';
             } else {
-                $erreur = $this->traiterEtapeComplete($request, $simuPrelim, $em);
+                $erreur = $this->traiterEtapeComplete($request, $simuPrelim, $destinationsDisponibles, $em);
                 if (null === $erreur) {
                     $session->remove('simulation_preliminaire');
 
@@ -174,16 +168,18 @@ class SimulateurController extends AbstractController
         return $this->render('simulateur/complet.html.twig', [
             'erreur' => $erreur,
             'simuPrelim' => $simuPrelim,
-            'typesSejour' => self::TYPES_SEJOUR,
-            'transports' => self::TRANSPORTS,
-            'hebergements' => self::HEBERGEMENTS,
-            'rythmes' => self::RYTHMES,
-            'interetsDisponibles' => self::INTERETS,
-            'villesDisponibles' => self::VILLES_PAR_REGION[$simuPrelim['region']] ?? [],
+            // Listes proposées = contenu des tables de référence, dans l'ordre d'insertion.
+            'typesSejour' => $em->getRepository(TypeSejour::class)->findBy([], ['id' => 'ASC']),
+            'transports' => $em->getRepository(Transport::class)->findBy([], ['id' => 'ASC']),
+            'hebergements' => $em->getRepository(Logement::class)->findBy([], ['id' => 'ASC']),
+            'rythmes' => $em->getRepository(Theme::class)->findBy([], ['id' => 'ASC']),
+            'interetsDisponibles' => $em->getRepository(TypeActivite::class)->findBy([], ['id' => 'ASC']),
+            'destinationsDisponibles' => $destinationsDisponibles,
         ]);
     }
 
-    private function traiterEtapeComplete(Request $request, array $simuPrelim, EntityManagerInterface $em): ?string
+    /** @param Destination[] $destinationsDisponibles destinations de la région choisie (table `destination`) */
+    private function traiterEtapeComplete(Request $request, array $simuPrelim, array $destinationsDisponibles, EntityManagerInterface $em): ?string
     {
         $bebes = filter_var($request->request->get('bebes'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 20]]);
         $enfants = filter_var($request->request->get('enfants'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 20]]);
@@ -203,33 +199,38 @@ class SimulateurController extends AbstractController
             return 'Le groupe doit compter au moins un adulte ou un senior (personne responsable).';
         }
 
-        $typeSejour = (string) $request->request->get('type_sejour', '');
-        $transport = (string) $request->request->get('transport', '');
-        $hebergement = (string) $request->request->get('hebergement', '');
+        // Les listes déroulantes envoient l'identifiant de la ligne choisie dans chaque table.
+        $typeSejourRef = $em->find(TypeSejour::class, $request->request->getInt('type_sejour'));
+        $transportRef = $em->find(Transport::class, $request->request->getInt('transport'));
+        $logementRef = $em->find(Logement::class, $request->request->getInt('hebergement'));
 
-        if (!\in_array($typeSejour, self::TYPES_SEJOUR, true)) {
+        if (null === $typeSejourRef) {
             return 'Type de séjour invalide.';
         }
-        if (!\in_array($transport, self::TRANSPORTS, true)) {
+        if (null === $transportRef) {
             return 'Type de transport invalide.';
         }
-        if (!\in_array($hebergement, self::HEBERGEMENTS, true)) {
+        if (null === $logementRef) {
             return "Type d'hébergement invalide.";
         }
 
         $villeDepart = trim((string) $request->request->get('ville_depart', ''));
-        $villeArrivee = trim((string) $request->request->get('ville_arrivee', ''));
         $regexVille = '/^[A-Za-zÀ-ÿ\s\-\']{2,100}$/u';
 
         if (!preg_match($regexVille, $villeDepart)) {
             return 'Ville de départ invalide.';
         }
-        if (!preg_match($regexVille, $villeArrivee)) {
-            return "Ville d'arrivée invalide.";
-        }
 
-        $villesDisponibles = self::VILLES_PAR_REGION[$simuPrelim['region']] ?? [];
-        if ($villesDisponibles && !\in_array($villeArrivee, $villesDisponibles, true)) {
+        // La liste déroulante envoie l'IdDestination : il doit appartenir à la région choisie.
+        $idDestination = $request->request->getInt('destination');
+        $destinationRef = null;
+        foreach ($destinationsDisponibles as $destination) {
+            if ($destination->getId() === $idDestination) {
+                $destinationRef = $destination;
+                break;
+            }
+        }
+        if (null === $destinationRef) {
             return "Merci de choisir une ville d'arrivée parmi la liste proposée.";
         }
 
@@ -238,16 +239,16 @@ class SimulateurController extends AbstractController
             return 'Le champ animaux est trop long.';
         }
 
-        $rythme = (string) $request->request->get('rythme', '');
-        if (!\in_array($rythme, self::RYTHMES, true)) {
+        // Pas de notion de "thème" dans le formulaire actuel : on y stocke le rythme de voyage,
+        // qui est la donnée la plus proche d'une catégorisation globale du séjour (voir Simulation.php).
+        $themeRef = $em->find(Theme::class, $request->request->getInt('rythme'));
+        if (null === $themeRef) {
             return 'Merci de choisir un rythme de voyage valide.';
         }
 
-        $interetsRecus = $request->request->all('interets');
-        if (!\is_array($interetsRecus)) {
-            $interetsRecus = [];
-        }
-        $interets = array_values(array_intersect($interetsRecus, self::INTERETS));
+        // Centres d'intérêt cochés (IdType) : seuls ceux présents dans `type_activite` sont gardés.
+        $idsInterets = array_map('intval', $request->request->all('interets'));
+        $interets = $idsInterets ? $em->getRepository(TypeActivite::class)->findBy(['id' => $idsInterets]) : [];
 
         $attentes = trim((string) $request->request->get('attentes', ''));
         if (mb_strlen($attentes) > 500) {
@@ -281,27 +282,6 @@ class SimulateurController extends AbstractController
         // on met à jour celui du compte plutôt que de le perdre.
         $user->setTelephone($telephone);
 
-        // --- Résolution des références vers les tables de la base officielle (find-or-create) ---
-        $destinationRef = $em->getRepository(Destination::class)
-            ->findOneOrCreate($em, $villeArrivee, self::REGIONS[$simuPrelim['region']] ?? null);
-
-        // Pas de notion de "thème" dans le formulaire actuel : on y stocke le rythme de voyage,
-        // qui est la donnée la plus proche d'une catégorisation globale du séjour (voir Simulation.php).
-        $themeRef = $em->getRepository(Theme::class)->findOneOrCreate($em, $rythme);
-
-        $logementRef = $em->getRepository(Logement::class)->findOneOrCreate($em, $hebergement);
-        $transportRef = $em->getRepository(Transport::class)->findOneOrCreate($em, $transport);
-
-        // Attentes : on y ajoute le texte libre des besoins spécifiques et "animaux" pour ne pas
-        // les perdre (ces deux champs n'ont pas de colonne dédiée dans le schéma officiel).
-        $attentesCompletes = $attentes;
-        if ($aBesoinsSpecifiques && '' !== $besoinsSpecifiques) {
-            $attentesCompletes = trim($attentesCompletes."\n\nBesoins spécifiques : ".$besoinsSpecifiques);
-        }
-        if ('' !== $animaux) {
-            $attentesCompletes = trim($attentesCompletes."\n\nAnimaux : ".$animaux);
-        }
-
         $simulation = new Simulation();
         $simulation->setUser($user)
             ->setDestinationRef($destinationRef)
@@ -312,37 +292,46 @@ class SimulateurController extends AbstractController
             ->setDateDepart(new \DateTimeImmutable($simuPrelim['dateDepart']))
             ->setDateRetour(new \DateTimeImmutable($simuPrelim['dateRetour']))
             ->setBudget((int) $simuPrelim['budget'])
-            ->setTypeSejour($typeSejour)
+            ->setTypeSejour($typeSejourRef)
             ->setVilleDepart($villeDepart)
-            ->setVilleArrivee($villeArrivee)
-            ->setAttentes('' !== $attentesCompletes ? $attentesCompletes : null)
-            ->setBesoinsSpecifiques($aBesoinsSpecifiques)
+            ->setVilleArrivee($destinationRef->getVille())
+            ->setAttentes('' !== $attentes ? $attentes : null)
+            ->setBesoinsSpecifiques('' !== $besoinsSpecifiques ? $besoinsSpecifiques : null)
+            ->setAnimaux('' !== $animaux ? $animaux : null)
             ->setStatut('en_attente')
             ->setDateEnvoi(new \DateTimeImmutable());
 
         // Centres d'intérêt choisis -> table de liaison `inclu_type`.
-        foreach ($interets as $libelle) {
-            $typeActivite = $em->getRepository(TypeActivite::class)->findOneOrCreate($em, $libelle);
+        foreach ($interets as $typeActivite) {
             $simulation->addTypeActivite($typeActivite);
         }
 
-        // Composition du groupe -> table de liaison `inclu_voyageur` (présence par catégorie,
-        // le nombre exact par catégorie n'a pas de colonne dans le schéma officiel).
+        // Composition du groupe -> table de liaison `inclu_voyageur` (nombre par catégorie
+        // dans `nbre_voyageur`).
         $composition = [
             'Bébé' => $bebes,
             'Enfant' => $enfants,
             'Adulte' => $adultes,
             'Senior' => $seniors,
         ];
-        foreach ($composition as $libelle => $nombre) {
-            if ($nombre > 0) {
-                $typeVoyageur = $em->getRepository(TypeVoyageur::class)->findOneOrCreate($em, $libelle);
-                $simulation->addVoyageur($typeVoyageur);
-            }
-        }
 
-        $em->persist($simulation);
-        $em->flush();
+        $em->wrapInTransaction(function () use ($em, $simulation, $composition): void {
+            // La clé primaire de `inclu_voyageur` contient IdSimulation et IdVoyageur :
+            // ils doivent exister avant d'insérer la composition, d'où ce premier flush.
+            $typesVoyageur = [];
+            foreach ($composition as $libelle => $nombre) {
+                if ($nombre > 0) {
+                    $typesVoyageur[$libelle] = $em->getRepository(TypeVoyageur::class)->findOneOrCreate($em, $libelle);
+                }
+            }
+            $em->persist($simulation);
+            $em->flush();
+
+            foreach ($typesVoyageur as $libelle => $typeVoyageur) {
+                $simulation->addVoyageur($typeVoyageur, $composition[$libelle]);
+            }
+            $em->flush();
+        });
 
         // --- Email de confirmation (désactivé temporairement, comme dans l'ancien projet) ---
         // Pour réactiver : injecter MailerInterface et envoyer un message ici.

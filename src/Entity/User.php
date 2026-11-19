@@ -171,4 +171,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         // Rien de sensible à effacer : aucun mot de passe en clair n'est stocké sur l'objet.
     }
+
+    public function isNouveau(): bool
+    {
+        return $this->dateInscription > new \DateTimeImmutable('today -2 days');
+    }
 }

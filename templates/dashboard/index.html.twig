@@ -58,7 +58,7 @@
                         </div>
 
                         <div id="details-{{ simu.id }}" class="details-hidden simulation-item">
-                            <p><strong>Type de séjour :</strong> {{ simu.typeSejour }}</p>
+                            <p><strong>Type de séjour :</strong> {{ simu.typeSejour.libelle }}</p>
                             <p><strong>Transport :</strong> {{ simu.transportRef.libelle }}</p>
                             <p><strong>Ville de départ :</strong> {{ simu.villeDepart }}</p>
                             <p><strong>Ville d'arrivée :</strong> {{ simu.villeArrivee }}</p>
@@ -66,11 +66,11 @@
                                 {% if simu.voyageursList is empty %}
                                     Non précisé
                                 {% else %}
-                                    {% for v in simu.voyageursList %}{{ v.libelle }}{{ not loop.last ? ', ' }}{% endfor %}
+                                    {% for v in simu.voyageursList %}{{ v.nbreVoyageur }} {{ v.voyageur.libelle }}{{ not loop.last ? ', ' }}{% endfor %}
                                 {% endif %}
                             </p>
                             <p><strong>Hébergement :</strong> {{ simu.logement.libelle }}</p>
-                            <p><strong>Rythme souhaité :</strong> {{ simu.theme.libelle|capitalize }}</p>
+                            <p><strong>Rythme souhaité :</strong> {{ simu.theme.libelle }}</p>
                             <p><strong>Centres d'intérêt :</strong>
                                 {% if simu.typeActivites is empty %}
                                     Non précisé
@@ -78,7 +78,8 @@
                                     {% for t in simu.typeActivites %}{{ t.libelle }}{{ not loop.last ? ', ' }}{% endfor %}
                                 {% endif %}
                             </p>
-                            <p><strong>Besoins spécifiques signalés :</strong> {{ simu.besoinsSpecifiques ? 'Oui' : 'Non' }}</p>
+                            <p><strong>Animaux :</strong> {{ simu.animaux ?: 'Aucun' }}</p>
+                            <p><strong>Besoins spécifiques :</strong> {{ simu.besoinsSpecifiques ? simu.besoinsSpecifiques|nl2br : 'Aucun' }}</p>
                             {% if simu.attentes %}
                                 <p><strong>Autres attentes :</strong> {{ simu.attentes|nl2br }}</p>
                             {% endif %}

@@ -74,3 +74,13 @@ app_profil_supprimer:
     path: /dashboard/profil/supprimer
     controller: App\Controller\ProfilController::supprimerCompte
     methods: [POST]
+
+app_admin_users:
+    path: /dashboard-admin/users
+    controller: App\Controller\DashboardAdminController::users
+    methods: [GET]
+
+app_admin_users_delete:
+    path: /dashboard-admin/users/{id}/delete
+    controller: App\Controller\DashboardAdminController::deleteUser
+    methods: [POST]

@@ -3,7 +3,10 @@
 namespace App\Controller;
 
 use App\Entity\Simulation;
+use App\Entity\User;
 use App\Repository\SimulationRepository;
+use App\Repository\UserRepository;
+use App\Repository\UserSuppressionRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -44,5 +47,39 @@ class DashboardAdminController extends AbstractController
         }
 
         return $this->redirectToRoute('app_dashboard_admin');
+    }
+
+    public function users(
+        UserRepository $userRepository,
+        UserSuppressionRepository $suppressionRepository,
+    ): Response {
+        $suppressionRepository->purgerAnciennes();
+
+        return $this->render('dashboard_admin/users.html.twig', [
+            'users' => $userRepository->findBy([], ['dateInscription' => 'DESC']),
+            'suppressions' => $suppressionRepository->findBy([], ['deletedAt' => 'DESC']),
+        ]);
+    }
+
+    public function deleteUser(User $user, Request $request, EntityManagerInterface $em): Response
+    {
+        if (!$this->isCsrfTokenValid('delete_user_'.$user->getId(), (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Action non autorisée (jeton invalide).');
+
+            return $this->redirectToRoute('app_admin_users');
+        }
+
+        if ($user === $this->getUser()) {
+            $this->addFlash('error', 'Tu ne peux pas supprimer ton propre compte admin ici.');
+
+            return $this->redirectToRoute('app_admin_users');
+        }
+
+        $em->remove($user);
+        $em->flush();
+
+        $this->addFlash('success', 'Le compte a bien été supprimé.');
+
+        return $this->redirectToRoute('app_admin_users');
     }
 }

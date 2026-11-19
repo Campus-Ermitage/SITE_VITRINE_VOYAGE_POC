@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use App\Entity\UserSuppression;
 
 // Routes déclarées dans config/routes.yaml (accès restreint à ROLE_USER via security.yaml)
 class ProfilController extends AbstractController
@@ -127,6 +128,12 @@ class ProfilController extends AbstractController
 
             return $this->redirectToRoute('app_profil');
         }
+
+        // Trace conservée 2 jours pour l'affichage "Supprimé" côté admin
+        $trace = new UserSuppression();
+        $trace->setNom($user->getNom());
+        $trace->setEmail($user->getEmail());
+        $em->persist($trace);
 
         // Les simulations liées sont supprimées en cascade (orphanRemoval + ON DELETE CASCADE)
         $em->remove($user);

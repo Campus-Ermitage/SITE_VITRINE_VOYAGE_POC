@@ -1,0 +1,200 @@
+/* =========================================
+   Page : Gestion des utilisateurs (admin)
+   ========================================= */
+
+.page-users {
+    padding-top: 110px;   /* dégage la navbar fixe */
+    padding-bottom: 60px;
+}
+
+/* --- En-tête --- */
+.entete-page {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+.entete-page h1 {
+    font-size: 2.2rem;
+    position: relative;
+}
+
+.entete-page h1::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 3px;
+    background-color: var(--dore);
+    margin-top: 10px;
+}
+
+.compteur-users {
+    background: var(--beige-clair);
+    color: var(--noir);
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* --- Tableau --- */
+.table-wrapper {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    overflow-x: auto;
+}
+
+.table-users {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    color: var(--texte);
+}
+
+.table-users thead th {
+    background: var(--noir);
+    color: white;
+    text-align: left;
+    padding: 16px 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    border-bottom: 3px solid var(--dore);
+}
+
+.table-users tbody td {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--beige-clair);
+    vertical-align: middle;
+}
+
+.table-users tbody td strong {
+    color: var(--noir);
+}
+
+.table-users tbody tr:nth-child(even) {
+    background: var(--beige);
+}
+
+.table-users tbody tr:hover {
+    background: var(--beige-clair);
+}
+
+.table-users tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.col-actions {
+    text-align: right;
+}
+
+/* --- Badges de rôle --- */
+.badge-role {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: var(--beige-clair);
+    color: var(--noir);
+}
+
+.badge-role-admin {
+    background: var(--dore);
+    color: var(--noir);
+}
+
+/* --- Badges Nouveau / Supprimé --- */
+.badge-statut {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 3px 10px;
+    border-radius: 50px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: white;
+    vertical-align: middle;
+}
+
+.badge-nouveau { background: #000; }
+.badge-supprime { background: #c62828; }
+
+.ligne-supprimee { opacity: 0.7; }
+.ligne-supprimee td:first-child strong { text-decoration: line-through; }
+
+/* --- Bouton supprimer (même style pilule que .btn-outline-simu) --- */
+.btn-supprimer {
+    background: transparent;
+    color: #c62828;
+    border: 1px solid #c62828;
+    padding: 7px 18px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+
+.btn-supprimer:hover {
+    background: #c62828;
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* --- Messages flash --- */
+.flash {
+    padding: 12px 18px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.flash-success { background: #dff5e1; color: #2e7d32; }
+.flash-error   { background: #fbe3e0; color: #a61e1e; }
+
+/* --- Mobile : chaque ligne devient une carte --- */
+@media (max-width: 700px) {
+    .table-users thead { display: none; }
+
+    .table-users,
+    .table-users tbody,
+    .table-users tr,
+    .table-users td {
+        display: block;
+        width: 100%;
+    }
+
+    .table-users tr {
+        padding: 10px 0;
+        border-bottom: 6px solid var(--beige-clair);
+    }
+
+    .table-users tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        border-bottom: none;
+        padding: 6px 20px;
+        text-align: right;
+    }
+
+    .table-users td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--dore);
+        text-align: left;
+    }
+
+    .col-actions { text-align: right; }
+}

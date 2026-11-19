@@ -1,0 +1,88 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des utilisateurs{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/users.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<div class="conteneur page-users">
+
+    <div class="entete-page">
+        <h1>Gestion des utilisateurs</h1>
+        <span class="compteur-users">{{ users|length }} compte{{ users|length > 1 ? 's' : '' }}</span>
+    </div>
+
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="flash flash-{{ type }}">{{ message }}</div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="table-wrapper">
+        <table class="table-users">
+
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Email</th>
+                    <th>Rôle</th>
+                    <th>Inscrit le</th>
+                    <th class="col-actions">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for user in users %}
+                    <tr>
+                        <td data-label="Nom">
+                            <strong>{{ user.nom }}</strong>
+                            {% if user.nouveau %}
+                                <span class="badge-statut badge-nouveau">Nouveau</span>
+                            {% endif %}
+                        </td>
+                        <td data-label="Email">{{ user.email }}</td>
+                        <td data-label="Rôle">
+                            {% if 'ROLE_ADMIN' in user.roles %}
+                                <span class="badge-role badge-role-admin">Administrateur</span>
+                            {% else %}
+                                <span class="badge-role">Utilisateur</span>
+                            {% endif %}
+                        </td>
+                        <td data-label="Inscrit le">{{ user.dateInscription|date('d/m/Y') }}</td>
+                        <td data-label="Actions" class="col-actions">
+                            {% if user != app.user %}
+                                <form method="post"
+                                      action="{{ path('app_admin_users_delete', {id: user.id}) }}"
+                                      onsubmit="return confirm('Supprimer définitivement le compte de {{ user.email|e('js') }} ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_user_' ~ user.id) }}">
+                                    <button type="submit" class="btn-supprimer">Supprimer</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+
+                {% for s in suppressions %}
+                    <tr class="ligne-supprimee">
+                        <td data-label="Nom">
+                            <strong>{{ s.nom }}</strong>
+                            <span class="badge-statut badge-supprime">Supprimé</span>
+                        </td>
+                        <td data-label="Email">{{ s.email }}</td>
+                        <td data-label="Rôle">—</td>
+                        <td data-label="Supprimé le">{{ s.deletedAt|date('d/m/Y') }}</td>
+                        <td class="col-actions"></td>
+                    </tr>
+                {% endfor %}
+
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}
