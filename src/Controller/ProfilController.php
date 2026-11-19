@@ -12,7 +12,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
-use App\Entity\UserSuppression;
 
 // Routes déclarées dans config/routes.yaml (accès restreint à ROLE_USER via security.yaml)
 class ProfilController extends AbstractController
@@ -38,19 +37,21 @@ class ProfilController extends AbstractController
             return $this->redirectToRoute('app_profil');
         }
 
+        $prenom = trim((string) $request->request->get('prenom', ''));
         $nom = trim((string) $request->request->get('nom', ''));
         $email = trim((string) $request->request->get('email', ''));
         $existant = $userRepository->findOneByEmail($email);
 
-        if ('' === $nom || '' === $email) {
-            $this->addFlash('erreur', 'Le nom et l\'email sont obligatoires.');
-        } elseif (mb_strlen($nom) > 100 || mb_strlen($email) > 150) {
-            $this->addFlash('erreur', 'Le nom ou l\'email est trop long.');
+        if ('' === $prenom || '' === $nom || '' === $email) {
+            $this->addFlash('erreur', 'Le prénom, le nom et l\'email sont obligatoires.');
+        } elseif (mb_strlen($prenom) > 100 || mb_strlen($nom) > 100 || mb_strlen($email) > 50) {
+            $this->addFlash('erreur', 'Le prénom ou le nom (100 caractères max) ou l\'email (50 caractères max) est trop long.');
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $this->addFlash('erreur', "L'adresse email n'est pas valide.");
         } elseif (null !== $existant && $existant !== $user) {
             $this->addFlash('erreur', 'Un compte existe déjà avec cet email.');
         } else {
+            $user->setPrenom($prenom);
             $user->setNom($nom);
             $user->setEmail($email);
             $em->flush();
@@ -129,20 +130,16 @@ class ProfilController extends AbstractController
             return $this->redirectToRoute('app_profil');
         }
 
-        // Trace conservée 2 jours pour l'affichage "Supprimé" côté admin
-        $trace = new UserSuppression();
-        $trace->setNom($user->getNom());
-        $trace->setEmail($user->getEmail());
-        $em->persist($trace);
-
-        // Les simulations liées sont supprimées en cascade (orphanRemoval + ON DELETE CASCADE)
-        $em->remove($user);
+        // Suppression différée : compte bloqué tout de suite, effacé de la base 2 jours plus tard
+        $user->demanderSuppression();
         $em->flush();
+        $dateDefinitive = $user->getDateSuppressionDefinitive();
 
         // Déconnexion sans vérification CSRF (la requête vient déjà d'un formulaire protégé)
         $security->logout(false);
 
-        $this->addFlash('succes', 'Votre compte a bien été supprimé.');
+        $this->addFlash('succes', 'Votre compte est désactivé et sera supprimé définitivement le '
+            .$dateDefinitive->format('d/m/Y à H:i').', avec toutes vos simulations.');
 
         return $this->redirectToRoute('app_accueil');
     }

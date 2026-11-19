@@ -27,13 +27,18 @@
                 <h3 class="titre-bloc-profil">Mes informations</h3>
 
                 <div class="groupe-champ">
-                    <label for="nom">Nom complet</label>
+                    <label for="prenom">Prénom</label>
+                    <input type="text" id="prenom" name="prenom" value="{{ app.user.prenom }}" maxlength="100" required>
+                </div>
+
+                <div class="groupe-champ">
+                    <label for="nom">Nom</label>
                     <input type="text" id="nom" name="nom" value="{{ app.user.nom }}" maxlength="100" required>
                 </div>
 
                 <div class="groupe-champ">
                     <label for="email">Email</label>
-                    <input type="email" id="email" name="email" value="{{ app.user.email }}" maxlength="150" required>
+                    <input type="email" id="email" name="email" value="{{ app.user.email }}" maxlength="50" required>
                 </div>
 
                 <div class="texte-centre">
@@ -67,11 +72,12 @@
 
             {% if not app.user.admin %}
                 <form action="{{ path('app_profil_supprimer') }}" method="POST" class="form-simu zone-danger"
-                      onsubmit="return confirm('Supprimer définitivement votre compte et toutes vos simulations ? Cette action est irréversible.');">
+                      onsubmit="return confirm('Votre compte sera désactivé immédiatement et supprimé définitivement dans 2 jours, avec toutes vos simulations. Cette action est irréversible. Continuer ?');">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token('profil_supprimer') }}">
                     <h3 class="titre-bloc-profil">Supprimer mon compte</h3>
                     <p class="texte-gris" style="margin-bottom:15px;">
-                        Votre compte et toutes vos demandes de voyage seront définitivement supprimés.
+                        Votre compte sera désactivé immédiatement, puis supprimé définitivement 2 jours plus tard,
+                        avec toutes vos demandes de voyage.
                     </p>
 
                     <div class="groupe-champ">

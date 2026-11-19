@@ -1,97 +1,151 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Mon espace - Voyage POC{% endblock %}
+{% block title %}Mes demandes - Voyage POC{% endblock %}
 
 {% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/users.css') }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
 {% endblock %}
 
-{% block body_id %}page-dashboard{% endblock %}
-
 {% macro statut(s) %}
     {% if s == 'validé' %}
-        <span style="color:#2e7d32; font-weight:bold;">✓ Validée</span>
+        <span class="badge-demande badge-validee">✓ Validée</span>
     {% elseif s == 'refusé' %}
-        <span style="color:#c62828; font-weight:bold;">✗ Refusée</span>
+        <span class="badge-demande badge-refusee">✗ Refusée</span>
     {% else %}
-        <span style="color:#c5a065; font-weight:bold;">⏳ En attente</span>
+        <span class="badge-demande badge-attente">⏳ En attente</span>
     {% endif %}
 {% endmacro %}
 
 {% block body %}
     {% import _self as macros %}
 
-    <section class="section-principale">
-        <div class="conteneur">
-            <div class="texte-centre">
-                <h2 class="titre-section">Bonjour {{ app.user.nom }}</h2>
-                <p class="texte-gris">Voici le suivi de vos demandes de voyage.</p>
-            </div>
+    <div class="conteneur page-users">
 
-            {% if simulations is empty %}
-                <p class="texte-centre">Vous n'avez pas encore de demande.</p>
-                <div class="texte-centre" style="margin-top:20px;">
-                    <a href="{{ path('app_simulateur_rapide') }}" class="btn-simu">Créer ma première demande ➜</a>
-                </div>
-            {% else %}
-                {% for simu in simulations %}
-                    <div class="carte-membre">
-                        <h3>{{ simu.destinationRef.ville }}</h3>
-
-                        <p><strong>Période :</strong>
-                            du {{ simu.dateDepart|date('d/m/Y') }}
-                            au {{ simu.dateRetour|date('d/m/Y') }}
-                        </p>
-                        <p><strong>Budget :</strong> {{ simu.budget|number_format(0, ',', ' ') }} €</p>
-                        <p><strong>Statut :</strong> {{ macros.statut(simu.statut) }}</p>
-
-                        <div class="actions-simu">
-                            <button type="button" class="btn-toggle" onclick="toggleDetails({{ simu.id }})">
-                                Voir les détails ➜
-                            </button>
-
-                            <form action="{{ path('app_dashboard_simulation_delete', {id: simu.id}) }}" method="POST"
-                                  onsubmit="return confirm('Supprimer définitivement cette simulation ?');">
-                                <input type="hidden" name="csrf_token" value="{{ csrf_token('supprimer_simulation_' ~ simu.id) }}">
-                                <button type="submit" class="btn-delete">Supprimer ✖</button>
-                            </form>
-                        </div>
-
-                        <div id="details-{{ simu.id }}" class="details-hidden simulation-item">
-                            <p><strong>Type de séjour :</strong> {{ simu.typeSejour.libelle }}</p>
-                            <p><strong>Transport :</strong> {{ simu.transportRef.libelle }}</p>
-                            <p><strong>Ville de départ :</strong> {{ simu.villeDepart }}</p>
-                            <p><strong>Ville d'arrivée :</strong> {{ simu.villeArrivee }}</p>
-                            <p><strong>Composition du groupe :</strong>
-                                {% if simu.voyageursList is empty %}
-                                    Non précisé
-                                {% else %}
-                                    {% for v in simu.voyageursList %}{{ v.nbreVoyageur }} {{ v.voyageur.libelle }}{{ not loop.last ? ', ' }}{% endfor %}
-                                {% endif %}
-                            </p>
-                            <p><strong>Hébergement :</strong> {{ simu.logement.libelle }}</p>
-                            <p><strong>Rythme souhaité :</strong> {{ simu.theme.libelle }}</p>
-                            <p><strong>Centres d'intérêt :</strong>
-                                {% if simu.typeActivites is empty %}
-                                    Non précisé
-                                {% else %}
-                                    {% for t in simu.typeActivites %}{{ t.libelle }}{{ not loop.last ? ', ' }}{% endfor %}
-                                {% endif %}
-                            </p>
-                            <p><strong>Besoins spécifiques :</strong> {{ simu.besoinsSpecifiques ? simu.besoinsSpecifiques|nl2br : 'Aucun' }}</p>
-                            {% if simu.attentes %}
-                                <p><strong>Autres attentes :</strong> {{ simu.attentes|nl2br }}</p>
-                            {% endif %}
-                            {% if app.user.telephone %}
-                                <p><strong>Téléphone :</strong> {{ app.user.telephone }}</p>
-                            {% endif %}
-                            <p><strong>Envoyée le :</strong> {{ simu.dateEnvoi|date('d/m/Y') }}</p>
-                        </div>
-                    </div>
-                {% endfor %}
-            {% endif %}
+        <div class="entete-page">
+            <h1>Mes demandes</h1>
+            <p class="entete-sous-titre">Bonjour {{ app.user.nomComplet }}, voici le suivi de vos demandes de voyage.</p>
+            <span class="compteur-users">{{ simulations|length }} demande{{ simulations|length > 1 ? 's' : '' }}</span>
         </div>
-    </section>
+
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="flash flash-{{ type }}">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        {% if simulations is empty %}
+            <div class="table-wrapper vide-demandes">
+                <p>Vous n'avez pas encore de demande.</p>
+                <a href="{{ path('app_simulateur_rapide') }}" class="btn-simu">Créer ma première demande ➜</a>
+            </div>
+        {% else %}
+            <div class="table-wrapper">
+                <table class="table-users table-demandes">
+                    <thead>
+                        <tr>
+                            <th>Destination</th>
+                            <th>Période</th>
+                            <th>Budget</th>
+                            <th>Statut</th>
+                            <th class="col-actions">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for simu in simulations %}
+                            <tr>
+                                <td data-label="Destination">
+                                    <strong>{{ simu.destinationRef.ville }}</strong>
+                                    <div class="texte-discret">Envoyée le {{ simu.dateEnvoi|date('d/m/Y') }}</div>
+                                </td>
+                                <td data-label="Période">
+                                    <span class="ligne-date">{{ simu.dateDepart|date('d/m/Y') }}</span>
+                                    <span class="ligne-date">→ {{ simu.dateRetour|date('d/m/Y') }}</span>
+                                </td>
+                                <td data-label="Budget">{{ simu.budget|number_format(0, ',', ' ') }} €</td>
+                                <td data-label="Statut">{{ macros.statut(simu.statut) }}</td>
+                                <td data-label="Actions" class="col-actions">
+                                    <div class="cellule-actions">
+                                        <button type="button" class="btn-details" onclick="toggleDetails({{ simu.id }})">Détails</button>
+                                        <form action="{{ path('app_dashboard_simulation_delete', {id: simu.id}) }}" method="POST"
+                                              onsubmit="return confirm('Supprimer définitivement cette simulation ?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token('supprimer_simulation_' ~ simu.id) }}">
+                                            <button type="submit" class="btn-supprimer">Supprimer</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <tr id="details-{{ simu.id }}" class="ligne-details">
+                                <td colspan="5">
+                                    <div class="details-grille">
+
+                                        <section class="detail-bloc">
+                                            <h4>✈ Voyage</h4>
+                                            <dl>
+                                                <div><dt>Région</dt><dd>{{ simu.destinationRef.region }}</dd></div>
+                                                <div><dt>Départ de</dt><dd>{{ simu.villeDepart }}</dd></div>
+                                                <div><dt>Arrivée à</dt><dd>{{ simu.villeArrivee }}</dd></div>
+                                                <div><dt>Type de séjour</dt><dd>{{ simu.typeSejour.libelle }}</dd></div>
+                                                <div><dt>Transport</dt><dd>{{ simu.transportRef.libelle }}</dd></div>
+                                            </dl>
+                                        </section>
+
+                                        <section class="detail-bloc">
+                                            <h4>👥 Groupe et hébergement</h4>
+                                            <dl>
+                                                <div>
+                                                    <dt>Groupe</dt>
+                                                    <dd>
+                                                        {% if simu.voyageursList is empty %}
+                                                            Non précisé
+                                                        {% else %}
+                                                            {% for v in simu.voyageursList %}{{ v.nbreVoyageur }} {{ v.voyageur.libelle }}{{ not loop.last ? ', ' }}{% endfor %}
+                                                        {% endif %}
+                                                    </dd>
+                                                </div>
+                                                <div><dt>Hébergement</dt><dd>{{ simu.logement.libelle }}</dd></div>
+                                                <div><dt>Animaux</dt><dd>{{ simu.animaux ?: 'Aucun' }}</dd></div>
+                                                {% if app.user.telephone %}
+                                                    <div><dt>Téléphone</dt><dd>{{ app.user.telephone }}</dd></div>
+                                                {% endif %}
+                                            </dl>
+                                        </section>
+
+                                        <section class="detail-bloc">
+                                            <h4>★ Préférences</h4>
+                                            <dl>
+                                                <div><dt>Rythme</dt><dd>{{ simu.theme.libelle }}</dd></div>
+                                            </dl>
+                                            <p class="detail-sous-titre">Centres d'intérêt</p>
+                                            {% if simu.typeActivites is empty %}
+                                                <p class="detail-texte">Non précisé</p>
+                                            {% else %}
+                                                <div class="puces">
+                                                    {% for ta in simu.typeActivites %}
+                                                        <span class="puce">{{ ta.libelle }}</span>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </section>
+
+                                        <section class="detail-bloc">
+                                            <h4>✎ Mes remarques</h4>
+                                            <p class="detail-sous-titre">Besoins spécifiques</p>
+                                            <p class="detail-texte">{{ simu.besoinsSpecifiques ? simu.besoinsSpecifiques|nl2br : 'Aucun' }}</p>
+                                            <p class="detail-sous-titre">Autres attentes</p>
+                                            <p class="detail-texte">{{ simu.attentes ? simu.attentes|nl2br : 'Aucune' }}</p>
+                                        </section>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
 {% endblock %}
 
 {% block javascripts %}

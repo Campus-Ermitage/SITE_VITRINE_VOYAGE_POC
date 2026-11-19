@@ -12,16 +12,25 @@ document.addEventListener('DOMContentLoaded', function () {
     const prevDep = document.getElementById('prev-dep');
     const prevRet = document.getElementById('prev-ret');
     const prevDuree = document.getElementById('prev-duree');
+    const prevDureeLabel = document.getElementById('prev-duree-label');
     const prevBudget = document.getElementById('prev-budget');
     const prevVoyageurs = document.getElementById('prev-voyageurs');
+    const prevVoyageursLabel = document.getElementById('prev-voyageurs-label');
+    const prevAlerte = document.getElementById('prev-alerte');
 
     if (!region || !dep || !ret || !budget || !selectVoyageurs) {
         return;
     }
 
+    const DUREE_MAX = 90; // règle de gestion RG-02
+
     function libelleDestination() {
         const optionChoisie = region.options[region.selectedIndex];
-        return (optionChoisie && optionChoisie.value) ? optionChoisie.text : "...";
+        return (optionChoisie && optionChoisie.value) ? optionChoisie.text : null;
+    }
+
+    function formatDate(valeur) {
+        return valeur ? new Date(valeur).toLocaleDateString('fr-FR') : '--';
     }
 
     function syncVoyageurs() {
@@ -37,24 +46,43 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function majApercu() {
-        prevDest.textContent = libelleDestination();
-        prevDep.textContent = dep.value ? new Date(dep.value).toLocaleDateString('fr-FR') : "--";
-        prevRet.textContent = ret.value ? new Date(ret.value).toLocaleDateString('fr-FR') : "--";
-        prevBudget.textContent = budget.value || "0";
-        prevVoyageurs.textContent = hiddenVoyageurs.value || "0";
+        // Destination (atténuée tant qu'aucune région n'est choisie)
+        const dest = libelleDestination();
+        prevDest.textContent = dest || 'À choisir';
+        prevDest.classList.toggle('vide', !dest);
 
+        prevDep.textContent = formatDate(dep.value);
+        prevRet.textContent = formatDate(ret.value);
+
+        // Budget avec séparateur de milliers
+        const montant = parseInt(budget.value, 10);
+        prevBudget.textContent = isNaN(montant) ? '0' : montant.toLocaleString('fr-FR');
+
+        // Voyageurs
+        const nbVoyageurs = parseInt(hiddenVoyageurs.value, 10) || 0;
+        prevVoyageurs.textContent = nbVoyageurs;
+        prevVoyageursLabel.textContent = nbVoyageurs > 1 ? 'voyageurs' : 'voyageur';
+
+        // Durée + messages d'aide
+        let jours = 0;
+        let alerte = '';
         if (dep.value && ret.value) {
-            const d1 = new Date(dep.value);
-            const d2 = new Date(ret.value);
-            if (d2 > d1) {
-                const diff = d2 - d1;
-                const jours = Math.ceil(diff / (1000 * 60 * 60 * 24));
-                prevDuree.textContent = jours;
+            const diff = new Date(ret.value) - new Date(dep.value);
+            if (diff > 0) {
+                jours = Math.ceil(diff / (1000 * 60 * 60 * 24));
+                if (jours > DUREE_MAX) {
+                    alerte = 'Le séjour ne peut pas dépasser ' + DUREE_MAX + ' jours.';
+                }
             } else {
-                prevDuree.textContent = "0";
+                alerte = 'La date de retour doit être après la date de départ.';
             }
-        } else {
-            prevDuree.textContent = "0";
+        }
+        prevDuree.textContent = jours;
+        prevDureeLabel.textContent = jours > 1 ? 'jours' : 'jour';
+
+        if (prevAlerte) {
+            prevAlerte.textContent = alerte;
+            prevAlerte.hidden = alerte === '';
         }
     }
 

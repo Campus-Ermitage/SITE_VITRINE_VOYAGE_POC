@@ -84,3 +84,15 @@ app_admin_users_delete:
     path: /dashboard-admin/users/{id}/delete
     controller: App\Controller\DashboardAdminController::deleteUser
     methods: [POST]
+
+app_admin_users_role:
+    path: /dashboard-admin/users/{id}/role
+    controller: App\Controller\DashboardAdminController::changerRole
+    methods: [POST]
+    requirements:
+        id: '\d+'
+
+app_admin_journal:
+    path: /dashboard-admin/journal
+    controller: App\Controller\DashboardAdminController::journal
+    methods: [GET]

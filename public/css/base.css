@@ -111,6 +111,58 @@ h1, h2, h3 {
     color: var(--dore);
 }
 
+/* --- Menu déroulant « Administrateur » --- */
+.menu-deroulant {
+    position: relative;
+}
+
+.menu-deroulant-bouton {
+    background: none;
+    border: none;
+    font: inherit;
+    font-weight: 600;
+    color: var(--noir);
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.menu-deroulant:hover .menu-deroulant-bouton,
+.menu-deroulant:focus-within .menu-deroulant-bouton {
+    color: var(--dore);
+}
+
+.sous-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    min-width: 210px;
+    background: white;
+    border: 1px solid var(--beige-clair);
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    list-style: none;
+    padding: 6px 0;
+    z-index: 1100;
+}
+
+.menu-deroulant:hover .sous-menu,
+.menu-deroulant:focus-within .sous-menu {
+    display: block;
+}
+
+.menu-nav .sous-menu li {
+    display: block;
+}
+
+.menu-nav .sous-menu a {
+    display: block;
+    padding: 10px 18px;
+    border-radius: 0;
+    white-space: nowrap;
+}
+
 /* --- Boutons --- */
 .btn-simu,
 .btn-outline-simu {

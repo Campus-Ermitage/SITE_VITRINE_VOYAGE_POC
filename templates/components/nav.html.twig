@@ -7,18 +7,32 @@
             {% endif %}
         </div>
         <ul class="menu-nav">
-            <li><a href="{{ path('app_accueil') }}">Accueil</a></li>
-            <li><a href="{{ path('app_accueil') }}#partie-concept">Concept</a></li>
-            <li><a href="{{ path('app_simulateur_rapide') }}">Simuler mon voyage</a></li>
+            {% if not is_granted('ROLE_ADMIN') %}
+                <li><a href="{{ path('app_accueil') }}">Accueil</a></li>
+                <li><a href="{{ path('app_accueil') }}#partie-concept">Concept</a></li>
+                <li><a href="{{ path('app_simulateur_rapide') }}">Simuler mon voyage</a></li>
+            {% endif %}
 
             {% if app.user %}
                 {% if is_granted('ROLE_ADMIN') %}
-                    <li><a href="{{ path('app_dashboard_admin') }}">Administration</a></li>
-                    <li><a href="{{ path('app_admin_users') }}">Utilisateurs</a></li>
+                    <li class="menu-deroulant">
+                        <button type="button" class="menu-deroulant-bouton" aria-haspopup="true">Administration ▾</button>
+                        <ul class="sous-menu">
+                            <li><a href="{{ path('app_dashboard_admin') }}">Demandes de voyage</a></li>
+                            <li><a href="{{ path('app_admin_users') }}">Gestion des comptes</a></li>
+                            <li><a href="{{ path('app_admin_journal') }}">Journal d'activité</a></li>
+                            <li><a href="{{ path('app_profil') }}">Mon profil</a></li>
+                        </ul>
+                    </li>
                 {% else %}
-                    <li><a href="{{ path('app_dashboard') }}">Mon espace</a></li>
+                    <li class="menu-deroulant">
+                        <button type="button" class="menu-deroulant-bouton" aria-haspopup="true">Mon espace ▾</button>
+                        <ul class="sous-menu">
+                            <li><a href="{{ path('app_dashboard') }}">Mes demandes</a></li>
+                            <li><a href="{{ path('app_profil') }}">Mon profil</a></li>
+                        </ul>
+                    </li>
                 {% endif %}
-                <li><a href="{{ path('app_profil') }}">Mon profil</a></li>
                 <li><a href="{{ path('app_logout') }}" class="btn-simu">Déconnexion</a></li>
             {% else %}
                 <li><a href="{{ path('app_login') }}" class="btn-simu">Connexion</a></li>

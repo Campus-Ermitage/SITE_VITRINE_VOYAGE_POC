@@ -8,12 +8,11 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Security\Csrf\CsrfToken;
-use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 // Routes déclarées dans config/routes.yaml (accès restreint à ROLE_USER via security.yaml)
 class DashboardController extends AbstractController
 {
+    /** Page « Mes demandes ». */
     public function index(SimulationRepository $simulationRepository): Response
     {
         /** @var User $user */
@@ -34,10 +33,10 @@ class DashboardController extends AbstractController
         Request $request,
         SimulationRepository $simulationRepository,
         EntityManagerInterface $em,
-        CsrfTokenManagerInterface $csrfTokenManager,
     ): Response {
-        $token = new CsrfToken('supprimer_simulation_'.$id, (string) $request->request->get('csrf_token'));
-        if (!$csrfTokenManager->isTokenValid($token)) {
+        if (!$this->isCsrfTokenValid('supprimer_simulation_'.$id, (string) $request->request->get('csrf_token'))) {
+            $this->addFlash('error', 'Action non autorisée (jeton invalide).');
+
             return $this->redirectToRoute('app_dashboard');
         }
 
@@ -47,6 +46,7 @@ class DashboardController extends AbstractController
         if ($simulation && $simulation->getUser() === $this->getUser()) {
             $em->remove($simulation);
             $em->flush();
+            $this->addFlash('success', 'La demande a été supprimée.');
         }
 
         return $this->redirectToRoute('app_dashboard');

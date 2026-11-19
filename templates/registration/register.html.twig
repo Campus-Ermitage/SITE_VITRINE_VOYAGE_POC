@@ -24,13 +24,18 @@
                 <input type="hidden" name="csrf_token" value="{{ csrf_token('inscription') }}">
 
                 <div class="groupe-champ">
-                    <label>Nom complet</label>
-                    <input type="text" name="nom" required>
+                    <label>Prénom</label>
+                    <input type="text" name="prenom" maxlength="100" autocomplete="given-name" required>
+                </div>
+
+                <div class="groupe-champ">
+                    <label>Nom</label>
+                    <input type="text" name="nom" maxlength="100" autocomplete="family-name" required>
                 </div>
 
                 <div class="groupe-champ">
                     <label>Email</label>
-                    <input type="email" name="email" required>
+                    <input type="email" name="email" maxlength="50" required>
                 </div>
 
                 <div class="groupe-champ">

@@ -39,13 +39,16 @@ class RegistrationController extends AbstractController
             } elseif (!$request->request->getBoolean('rgpd')) {
                 $erreur = "Merci d'accepter les CGU et la politique de confidentialité.";
             } else {
+                $prenom = trim((string) $request->request->get('prenom', ''));
                 $nom = trim((string) $request->request->get('nom', ''));
                 $email = trim((string) $request->request->get('email', ''));
                 $password = (string) $request->request->get('password', '');
                 $password2 = (string) $request->request->get('password2', '');
 
-                if ('' === $nom || '' === $email || '' === $password || '' === $password2) {
+                if ('' === $prenom || '' === $nom || '' === $email || '' === $password || '' === $password2) {
                     $erreur = 'Tous les champs sont obligatoires.';
+                } elseif (mb_strlen($prenom) > 100 || mb_strlen($nom) > 100 || mb_strlen($email) > 50) {
+                    $erreur = 'Le prénom ou le nom (100 caractères max) ou l\'email (50 caractères max) est trop long.';
                 } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                     $erreur = "L'adresse email n'est pas valide.";
                 } elseif ($password !== $password2) {
@@ -56,6 +59,7 @@ class RegistrationController extends AbstractController
                     $erreur = 'Un compte existe déjà avec cet email.';
                 } else {
                     $user = new User();
+                    $user->setPrenom($prenom);
                     $user->setNom($nom);
                     $user->setEmail($email);
                     $user->setRole('user');

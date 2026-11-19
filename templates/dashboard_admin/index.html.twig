@@ -1,101 +1,165 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Administration - Voyage POC{% endblock %}
+{% block title %}Demandes de voyage - Voyage POC{% endblock %}
 
 {% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/users.css') }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard-admin.css') }}">
 {% endblock %}
 
-{% block body_id %}page-dashboard{% endblock %}
-
 {% macro statut(s) %}
     {% if s == 'validé' %}
-        <span style="color:#2e7d32; font-weight:bold;">✓ Validée</span>
+        <span class="badge-demande badge-validee">✓ Validée</span>
     {% elseif s == 'refusé' %}
-        <span style="color:#c62828; font-weight:bold;">✗ Refusée</span>
+        <span class="badge-demande badge-refusee">✗ Refusée</span>
     {% else %}
-        <span style="color:#c5a065; font-weight:bold;">⏳ En attente</span>
+        <span class="badge-demande badge-attente">⏳ En attente</span>
     {% endif %}
 {% endmacro %}
 
 {% block body %}
     {% import _self as macros %}
 
-    <section class="section-principale">
-        <div class="conteneur">
-            <div class="texte-centre">
-                <h2 class="titre-section">Espace administrateur</h2>
-                <p class="texte-gris">
-                    Connecté en tant que {{ app.user.nom }} —
-                    {{ demandes|length }} demande(s) au total.
-                </p>
-            </div>
+    <div class="conteneur page-users">
 
-            {% if demandes is empty %}
-                <p class="texte-centre">Aucune demande pour le moment.</p>
-            {% else %}
-                {% for d in demandes %}
-                    <div class="carte-membre">
-                        <h3>{{ d.destinationRef.ville }}</h3>
-                        <p><strong>Client :</strong>
-                            {{ d.user ? d.user.nom : 'Compte supprimé' }}
-                            {% if d.user %}({{ d.user.email }}){% endif %}
-                        </p>
-                        <p><strong>Période :</strong>
-                            du {{ d.dateDepart|date('d/m/Y') }}
-                            au {{ d.dateRetour|date('d/m/Y') }}
-                        </p>
-                        <p><strong>Budget :</strong> {{ d.budget|number_format(0, ',', ' ') }} €</p>
-                        <p><strong>Statut actuel :</strong> {{ macros.statut(d.statut) }}</p>
-
-                        <div class="actions-simu">
-                            <button type="button" class="btn-toggle" onclick="toggleDetails({{ d.id }})">
-                                Voir les détails ➜
-                            </button>
-
-                            <form action="{{ path('app_dashboard_admin_statut', {id: d.id}) }}" method="POST" style="display:inline;">
-                                <input type="hidden" name="csrf_token" value="{{ csrf_token('changer_statut_' ~ d.id) }}">
-                                <button type="submit" name="statut" value="validé" class="btn-simu">Valider</button>
-                                <button type="submit" name="statut" value="refusé" class="btn-outline-simu">Refuser</button>
-                            </form>
-                        </div>
-
-                        <div id="details-{{ d.id }}" class="details-hidden simulation-item">
-                            <p><strong>Région :</strong> {{ d.destinationRef.region }}</p>
-                            <p><strong>Type de séjour :</strong> {{ d.typeSejour.libelle }}</p>
-                            <p><strong>Transport :</strong> {{ d.transportRef.libelle }}</p>
-                            <p><strong>Ville de départ :</strong> {{ d.villeDepart }}</p>
-                            <p><strong>Ville d'arrivée :</strong> {{ d.villeArrivee }}</p>
-                            <p><strong>Composition du groupe :</strong>
-                                {% if d.voyageursList is empty %}
-                                    Non précisé
-                                {% else %}
-                                    {% for v in d.voyageursList %}{{ v.nbreVoyageur }} {{ v.voyageur.libelle }}{{ not loop.last ? ', ' }}{% endfor %}
-                                {% endif %}
-                            </p>
-                            <p><strong>Hébergement :</strong> {{ d.logement.libelle }}</p>
-                            <p><strong>Rythme souhaité :</strong> {{ d.theme.libelle }}</p>
-                            <p><strong>Centres d'intérêt :</strong>
-                                {% if d.typeActivites is empty %}
-                                    Non précisé
-                                {% else %}
-                                    {% for t in d.typeActivites %}{{ t.libelle }}{{ not loop.last ? ', ' }}{% endfor %}
-                                {% endif %}
-                            </p>
-                            <p><strong>Besoins spécifiques :</strong> {{ d.besoinsSpecifiques ? d.besoinsSpecifiques|nl2br : 'Aucun' }}</p>
-                            {% if d.attentes %}
-                                <p><strong>Autres attentes :</strong> {{ d.attentes|nl2br }}</p>
-                            {% endif %}
-                            {% if d.user and d.user.telephone %}
-                                <p><strong>Téléphone du client :</strong> {{ d.user.telephone }}</p>
-                            {% endif %}
-                            <p><strong>Envoyée le :</strong> {{ d.dateEnvoi|date('d/m/Y') }}</p>
-                        </div>
-                    </div>
-                {% endfor %}
-            {% endif %}
+        <div class="entete-page">
+            <h1>Demandes de voyage</h1>
+            <p class="entete-sous-titre">Consulte les simulations envoyées par les clients, puis valide ou refuse chaque demande.</p>
+            <span class="compteur-users">{{ demandes|length }} demande{{ demandes|length > 1 ? 's' : '' }}</span>
         </div>
-    </section>
+
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="flash flash-{{ type }}">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        <div class="table-wrapper">
+            <table class="table-users table-demandes">
+                <thead>
+                    <tr>
+                        <th>Destination</th>
+                        <th>Client</th>
+                        <th>Période</th>
+                        <th>Budget</th>
+                        <th>Statut</th>
+                        <th class="col-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in demandes %}
+                        {% set t = traitements[d.id] ?? null %}
+                        <tr>
+                            <td data-label="Destination">
+                                <strong>{{ d.destinationRef.ville }}</strong>
+                                <div class="texte-discret">Envoyée le {{ d.dateEnvoi|date('d/m/Y') }}</div>
+                            </td>
+                            <td data-label="Client">
+                                {% if d.user %}
+                                    {{ d.user.nomComplet }}
+                                    <div class="texte-discret">{{ d.user.email }}</div>
+                                {% else %}
+                                    <em>Compte supprimé</em>
+                                {% endif %}
+                            </td>
+                            <td data-label="Période">
+                                <span class="ligne-date">{{ d.dateDepart|date('d/m/Y') }}</span>
+                                <span class="ligne-date">→ {{ d.dateRetour|date('d/m/Y') }}</span>
+                            </td>
+                            <td data-label="Budget">{{ d.budget|number_format(0, ',', ' ') }} €</td>
+                            <td data-label="Statut">
+                                {{ macros.statut(d.statut) }}
+                                {% if t and d.statut != 'en_attente' %}
+                                    <div class="traite-par">par {{ t.adminNom }}<br>{{ t.dateAction|date('d/m/Y à H:i') }}</div>
+                                {% endif %}
+                            </td>
+                            <td data-label="Actions" class="col-actions">
+                                <div class="cellule-actions">
+                                    <button type="button" class="btn-details" onclick="toggleDetails({{ d.id }})">Détails</button>
+                                    <form action="{{ path('app_dashboard_admin_statut', {id: d.id}) }}" method="POST">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token('changer_statut_' ~ d.id) }}">
+                                        {% if d.statut != 'validé' %}
+                                            <button type="submit" name="statut" value="validé" class="btn-valider">Valider</button>
+                                        {% endif %}
+                                        {% if d.statut != 'refusé' %}
+                                            <button type="submit" name="statut" value="refusé" class="btn-supprimer">Refuser</button>
+                                        {% endif %}
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr id="details-{{ d.id }}" class="ligne-details">
+                            <td colspan="6">
+                                <div class="details-grille">
+
+                                    <section class="detail-bloc">
+                                        <h4>✈ Voyage</h4>
+                                        <dl>
+                                            <div><dt>Région</dt><dd>{{ d.destinationRef.region }}</dd></div>
+                                            <div><dt>Départ de</dt><dd>{{ d.villeDepart }}</dd></div>
+                                            <div><dt>Arrivée à</dt><dd>{{ d.villeArrivee }}</dd></div>
+                                            <div><dt>Type de séjour</dt><dd>{{ d.typeSejour.libelle }}</dd></div>
+                                            <div><dt>Transport</dt><dd>{{ d.transportRef.libelle }}</dd></div>
+                                        </dl>
+                                    </section>
+
+                                    <section class="detail-bloc">
+                                        <h4>👥 Groupe et hébergement</h4>
+                                        <dl>
+                                            <div>
+                                                <dt>Groupe</dt>
+                                                <dd>
+                                                    {% if d.voyageursList is empty %}
+                                                        Non précisé
+                                                    {% else %}
+                                                        {% for v in d.voyageursList %}{{ v.nbreVoyageur }} {{ v.voyageur.libelle }}{{ not loop.last ? ', ' }}{% endfor %}
+                                                    {% endif %}
+                                                </dd>
+                                            </div>
+                                            <div><dt>Hébergement</dt><dd>{{ d.logement.libelle }}</dd></div>
+                                            <div><dt>Animaux</dt><dd>{{ d.animaux ?: 'Aucun' }}</dd></div>
+                                            {% if d.user and d.user.telephone %}
+                                                <div><dt>Téléphone</dt><dd>{{ d.user.telephone }}</dd></div>
+                                            {% endif %}
+                                        </dl>
+                                    </section>
+
+                                    <section class="detail-bloc">
+                                        <h4>★ Préférences</h4>
+                                        <dl>
+                                            <div><dt>Rythme</dt><dd>{{ d.theme.libelle }}</dd></div>
+                                        </dl>
+                                        <p class="detail-sous-titre">Centres d'intérêt</p>
+                                        {% if d.typeActivites is empty %}
+                                            <p class="detail-texte">Non précisé</p>
+                                        {% else %}
+                                            <div class="puces">
+                                                {% for ta in d.typeActivites %}
+                                                    <span class="puce">{{ ta.libelle }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </section>
+
+                                    <section class="detail-bloc">
+                                        <h4>✎ Remarques du client</h4>
+                                        <p class="detail-sous-titre">Besoins spécifiques</p>
+                                        <p class="detail-texte">{{ d.besoinsSpecifiques ? d.besoinsSpecifiques|nl2br : 'Aucun' }}</p>
+                                        <p class="detail-sous-titre">Autres attentes</p>
+                                        <p class="detail-texte">{{ d.attentes ? d.attentes|nl2br : 'Aucune' }}</p>
+                                    </section>
+
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="6" class="texte-centre">Aucune demande pour le moment.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 {% endblock %}
 
 {% block javascripts %}

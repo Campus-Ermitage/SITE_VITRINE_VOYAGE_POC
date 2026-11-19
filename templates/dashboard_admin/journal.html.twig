@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Journal d'activité - Voyage POC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/users.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/journal.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<div class="conteneur page-users">
+
+    <div class="entete-page">
+        <h1>Journal d'activité</h1>
+        <p class="entete-sous-titre">Historique des actions des administrateurs : qui a validé, refusé, supprimé ou changé un rôle, et quand.</p>
+        <span class="compteur-users">{{ entrees|length }} action{{ entrees|length > 1 ? 's' : '' }} (200 dernières maximum)</span>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="table-users">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Administrateur</th>
+                    <th>Action</th>
+                    <th>Concerne</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in entrees %}
+                    <tr>
+                        <td data-label="Date">{{ e.dateAction|date('d/m/Y à H:i') }}</td>
+                        <td data-label="Administrateur"><strong>{{ e.adminNom }}</strong></td>
+                        <td data-label="Action"><span class="badge-action action-{{ e.action }}">{{ e.actionLibelle }}</span></td>
+                        <td data-label="Concerne">{{ e.cible }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4" class="vide-journal">Aucune action enregistrée pour le moment.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}
