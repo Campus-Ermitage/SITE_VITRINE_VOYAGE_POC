@@ -234,11 +234,6 @@ class SimulateurController extends AbstractController
             return "Merci de choisir une ville d'arrivée parmi la liste proposée.";
         }
 
-        $animaux = trim((string) $request->request->get('animaux', ''));
-        if (mb_strlen($animaux) > 100) {
-            return 'Le champ animaux est trop long.';
-        }
-
         // Pas de notion de "thème" dans le formulaire actuel : on y stocke le rythme de voyage,
         // qui est la donnée la plus proche d'une catégorisation globale du séjour (voir Simulation.php).
         $themeRef = $em->find(Theme::class, $request->request->getInt('rythme'));
@@ -297,7 +292,6 @@ class SimulateurController extends AbstractController
             ->setVilleArrivee($destinationRef->getVille())
             ->setAttentes('' !== $attentes ? $attentes : null)
             ->setBesoinsSpecifiques('' !== $besoinsSpecifiques ? $besoinsSpecifiques : null)
-            ->setAnimaux('' !== $animaux ? $animaux : null)
             ->setStatut('en_attente')
             ->setDateEnvoi(new \DateTimeImmutable());
 

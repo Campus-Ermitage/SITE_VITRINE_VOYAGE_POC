@@ -82,7 +82,6 @@
                                     {% for t in d.typeActivites %}{{ t.libelle }}{{ not loop.last ? ', ' }}{% endfor %}
                                 {% endif %}
                             </p>
-                            <p><strong>Animaux :</strong> {{ d.animaux ?: 'Aucun' }}</p>
                             <p><strong>Besoins spécifiques :</strong> {{ d.besoinsSpecifiques ? d.besoinsSpecifiques|nl2br : 'Aucun' }}</p>
                             {% if d.attentes %}
                                 <p><strong>Autres attentes :</strong> {{ d.attentes|nl2br }}</p>

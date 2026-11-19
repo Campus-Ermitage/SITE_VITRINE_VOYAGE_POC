@@ -50,7 +50,6 @@ final class Version20260827000000 extends AbstractMigration
                 enfants INT NOT NULL,
                 adultes INT NOT NULL,
                 seniors INT NOT NULL,
-                animaux VARCHAR(100) DEFAULT NULL,
                 hebergement VARCHAR(50) NOT NULL,
                 rythme VARCHAR(20) NOT NULL,
                 interets VARCHAR(255) DEFAULT NULL,

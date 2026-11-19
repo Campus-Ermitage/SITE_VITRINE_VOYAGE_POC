@@ -78,7 +78,6 @@
                                     {% for t in simu.typeActivites %}{{ t.libelle }}{{ not loop.last ? ', ' }}{% endfor %}
                                 {% endif %}
                             </p>
-                            <p><strong>Animaux :</strong> {{ simu.animaux ?: 'Aucun' }}</p>
                             <p><strong>Besoins spécifiques :</strong> {{ simu.besoinsSpecifiques ? simu.besoinsSpecifiques|nl2br : 'Aucun' }}</p>
                             {% if simu.attentes %}
                                 <p><strong>Autres attentes :</strong> {{ simu.attentes|nl2br }}</p>
