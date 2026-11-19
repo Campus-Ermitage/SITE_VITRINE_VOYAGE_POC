@@ -1,81 +1,211 @@
-#page-dashboard .section-principale .conteneur {
-    padding-top: 120px;
+/* =========================================
+   Page : Mes demandes (espace utilisateur)
+   S'appuie sur users.css (en-tête, tableau, badges, flash)
+   ========================================= */
+
+/* --- Tableau compact : tout tient dans la largeur, sans défilement --- */
+.table-demandes th,
+.table-demandes td {
+    padding-left: 14px;
+    padding-right: 14px;
 }
 
-.carte-membre {
-    padding: 25px;
-    border-radius: 14px;
-    margin-bottom: 30px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-    background: white;
-    border: 1px solid #eee;
+.table-demandes td {
+    padding-top: 14px;
+    padding-bottom: 14px;
 }
 
-.simulation-item {
-    padding: 15px;
-    border-radius: 10px;
-    margin-top: 15px;
-    border: 1px solid #ddd;
-    background: #ffffff;
+.table-demandes th {
+    white-space: nowrap;
 }
 
-.actions-simu {
-    margin-top: 15px;
-    padding-top: 10px;
-    border-top: 1px solid #ddd;
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
+.table-demandes .texte-discret {
+    margin-top: 3px;
+    overflow-wrap: anywhere;
 }
 
-.btn-view,
-.btn-pdf,
-.btn-delete {
+/* Période sur deux lignes : départ puis retour */
+.ligne-date {
+    display: block;
+    white-space: nowrap;
+}
+
+/* --- Badges de statut de la demande --- */
+.badge-demande {
     display: inline-block;
-    padding: 8px 16px;
-    border-radius: 8px;
-    font-size: 14px;
-    text-decoration: none;
+    padding: 4px 14px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.badge-attente { background: #fff3d6; color: #8a6a1f; }
+.badge-validee { background: #dff5e1; color: #2e7d32; }
+.badge-refusee { background: #fbe3e0; color: #a61e1e; }
+
+/* --- Boutons d'action --- */
+.table-demandes .cellule-actions {
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.btn-details {
+    padding: 6px 14px;
+    border-radius: 50px;
+    font-size: 0.85rem;
     font-weight: 600;
-    color: var(--noir);
-    background: var(--beige-clair);
-    border: none;
+    font-family: inherit;
     cursor: pointer;
-    transition: 0.2s;
+    background: transparent;
+    white-space: nowrap;
+    color: #7565ab;
+    border: 1px solid var(--lavande);
+    transition: background 0.2s, color 0.2s, transform 0.2s;
 }
 
-.btn-view:hover, .btn-pdf:hover, .btn-delete:hover {
-    background: #e2dbc9;
-    transform: translateY(-2px);
-}
-
-.btn-view { background: #dfe9ff; }
-.btn-pdf { background: #f0e4ff; }
-.btn-delete { background: #ffe4e4; }
-
-.details-hidden {
-    display: none;
-    margin-top: 10px;
-    padding: 10px;
-    background: #ffffff;
-    border-radius: 8px;
-    border: 1px solid #ddd;
-}
-
-.btn-toggle {
+.btn-details:hover {
     background: var(--lavande);
     color: white;
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    display: inline-block;
-    border: none;
-    transition: 0.2s;
+    transform: translateY(-2px);
 }
 
-.btn-toggle:hover {
-    background: #7565ab;
-    transform: translateY(-2px);
+.table-demandes .btn-supprimer {
+    padding: 6px 14px;
+}
+
+/* --- Ligne de détails dépliable --- */
+.table-users tbody tr.ligne-details,
+.table-users tbody tr.ligne-details:hover {
+    background: var(--beige-clair);
+    display: none;
+}
+
+.table-users tbody tr.ligne-details.ouverte {
+    display: table-row;
+}
+
+.table-users tbody tr.ligne-details > td {
+    padding: 22px 24px;
+    white-space: normal;
+}
+
+.details-grille {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+@media (max-width: 900px) {
+    .details-grille {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* --- Bloc de détails --- */
+.detail-bloc {
+    background: white;
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.detail-bloc h4 {
+    margin: 0 0 12px;
+    padding-bottom: 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--noir);
+    border-bottom: 2px solid var(--dore);
+}
+
+.detail-bloc dl {
+    margin: 0;
+}
+
+.detail-bloc dl > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--beige-clair);
+}
+
+.detail-bloc dl > div:last-child {
+    border-bottom: none;
+}
+
+.detail-bloc dt {
+    font-size: 0.82rem;
+    color: var(--dore);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.detail-bloc dd {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--noir);
+    text-align: right;
+}
+
+.detail-sous-titre {
+    margin: 14px 0 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--dore);
+}
+
+.detail-texte {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--texte);
+}
+
+/* --- Centres d'intérêt en pastilles --- */
+.puces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.puce {
+    background: var(--beige-clair);
+    color: var(--noir);
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* --- Mobile : cartes, retours à la ligne autorisés --- */
+@media (max-width: 700px) {
+    .table-users tbody tr.ligne-details.ouverte {
+        display: block;
+    }
+
+    .table-users tbody tr.ligne-details > td {
+        display: block;
+        padding: 16px;
+        text-align: left;
+    }
+
+    .table-users tbody tr.ligne-details > td::before {
+        content: none;
+    }
+}
+
+/* --- Aucune demande --- */
+.vide-demandes {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.vide-demandes p {
+    margin: 0 0 20px;
 }

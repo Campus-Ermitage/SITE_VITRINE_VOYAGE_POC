@@ -20,6 +20,7 @@
     display: flex;
     gap: 40px;
     flex-wrap: wrap;
+    align-items: stretch; /* le formulaire et l'aperçu ont la même hauteur */
 }
 
 .form-simu {
@@ -27,24 +28,170 @@
     min-width: 300px;
 }
 
+/* --- Carte « Aperçu de votre voyage » --- */
 .carte-apercu {
-    background-color: var(--noir);
+    background: linear-gradient(160deg, #2c2c2c 0%, #3b342a 100%);
     color: var(--beige);
-    padding: 25px;
-    border-radius: 15px;
+    padding: 24px 24px;
+    border-radius: 20px;
+    border-top: 4px solid var(--dore);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
     flex: 1;
-    min-width: 250px;
-    position: sticky;
-    top: 100px;
+    min-width: 270px;
+    display: flex;
+    flex-direction: column;
 }
 
-.carte-apercu h3 {
-    margin-bottom: 20px;
+.apercu-entete {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.apercu-entete h3 {
     color: var(--dore);
+    font-size: 1.25rem;
+    margin: 0;
+}
+
+/* Petit point animé : indique que l'aperçu est « en direct » */
+.apercu-pastille {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #4cd964;
+    box-shadow: 0 0 0 0 rgba(76, 217, 100, 0.6);
+    animation: apercu-pulse 2s infinite;
+    flex-shrink: 0;
+}
+
+@keyframes apercu-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(76, 217, 100, 0.55); }
+    70%  { box-shadow: 0 0 0 9px rgba(76, 217, 100, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(76, 217, 100, 0); }
+}
+
+.apercu-sous-titre {
+    font-size: 0.85rem;
+    color: rgba(253, 251, 247, 0.6);
+    margin: 6px 0 16px;
+}
+
+.apercu-etiquette {
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(253, 251, 247, 0.55);
+    margin-bottom: 2px;
+}
+
+.apercu-bloc {
+    background-color: rgba(255, 255, 255, 0.07);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    flex: 1; /* se répartit la hauteur de la carte */
+}
+
+.apercu-destination {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.apercu-icone {
+    font-size: 1.6rem;
+}
+
+.apercu-valeur-grande {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.35rem;
+    color: #fff;
+}
+
+/* Valeur pas encore choisie : texte atténué */
+.carte-apercu .vide {
+    color: rgba(253, 251, 247, 0.4);
+    font-style: italic;
+    font-weight: normal;
+}
+
+.apercu-dates {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.apercu-dates strong {
+    font-size: 1.05rem;
+    color: #fff;
+}
+
+.apercu-fleche {
+    color: var(--dore);
+    font-size: 1.4rem;
+}
+
+.apercu-stats {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex: 1;
+}
+
+.apercu-stat {
+    flex: 1;
+    text-align: center;
+    background-color: rgba(255, 255, 255, 0.07);
+    border-radius: 14px;
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.apercu-stat-valeur {
+    display: block;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 2rem;
+    line-height: 1.1;
+    color: var(--dore);
+}
+
+.apercu-budget {
+    background-color: var(--dore);
+    color: var(--noir);
+    border-radius: 14px;
+    padding: 12px 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.apercu-budget .apercu-etiquette {
+    color: rgba(44, 44, 44, 0.7);
+}
+
+.apercu-budget strong {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.7rem;
+}
+
+.apercu-alerte {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background-color: rgba(201, 104, 59, 0.25);
+    border: 1px solid var(--terracotta);
+    color: #ffd9c7;
+    font-size: 0.85rem;
 }
 
 /* --- Mobile --- */
 @media (max-width: 768px) {
     .conteneur-simu { flex-direction: column; }
-    .carte-apercu { position: static; }
+    .carte-apercu { width: 100%; }
 }

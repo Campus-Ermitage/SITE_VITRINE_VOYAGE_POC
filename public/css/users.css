@@ -1,5 +1,6 @@
 /* =========================================
-   Page : Gestion des utilisateurs (admin)
+   Style commun des pages d'administration
+   (Gestion des clients, Demandes de voyage, Journal d'activité)
    ========================================= */
 
 .page-users {
@@ -7,19 +8,20 @@
     padding-bottom: 60px;
 }
 
-/* --- En-tête --- */
+/* --- En-tête centré --- */
 .entete-page {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 30px;
+    text-align: center;
+    gap: 14px;
+    margin-bottom: 35px;
 }
 
 .entete-page h1 {
-    font-size: 2.2rem;
+    font-size: 2.4rem;
     position: relative;
+    margin: 0;
 }
 
 .entete-page h1::after {
@@ -28,7 +30,15 @@
     width: 60px;
     height: 3px;
     background-color: var(--dore);
-    margin-top: 10px;
+    margin: 12px auto 0;
+}
+
+.entete-sous-titre {
+    color: var(--texte);
+    opacity: 0.75;
+    font-size: 0.95rem;
+    max-width: 620px;
+    margin: 0;
 }
 
 .compteur-users {
@@ -94,6 +104,23 @@
     text-align: right;
 }
 
+.cellule-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cellule-actions form {
+    margin: 0;
+}
+
+.texte-discret {
+    font-size: 0.82rem;
+    opacity: 0.65;
+}
+
 /* --- Badges de rôle --- */
 .badge-role {
     display: inline-block;
@@ -130,7 +157,41 @@
 .ligne-supprimee { opacity: 0.7; }
 .ligne-supprimee td:first-child strong { text-decoration: line-through; }
 
-/* --- Bouton supprimer (même style pilule que .btn-outline-simu) --- */
+/* --- Liste de choix du rôle (USER / ADMIN) --- */
+.form-role {
+    margin: 0;
+}
+
+.select-role {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 5px 32px 5px 14px;
+    border: 1px solid var(--beige-clair);
+    border-radius: 50px;
+    background: var(--beige-clair)
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%232b2b2b'/></svg>")
+        no-repeat right 12px center;
+    color: var(--noir);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.select-role-admin {
+    background-color: var(--dore);
+    border-color: var(--dore);
+}
+
+.select-role:hover,
+.select-role:focus {
+    border-color: var(--dore);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(197, 160, 101, 0.25);
+}
+
+/* --- Bouton supprimer / refuser (pilule rouge) --- */
 .btn-supprimer {
     background: transparent;
     color: #c62828;
@@ -148,6 +209,36 @@
     background: #c62828;
     color: white;
     transform: translateY(-2px);
+}
+
+/* --- Titres de groupes (Administrateurs / Utilisateurs) --- */
+.titre-groupe {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 40px 0 16px;
+    font-size: 1.4rem;
+    color: var(--noir);
+}
+
+.compteur-groupe {
+    background: var(--beige-clair);
+    color: var(--noir);
+    padding: 2px 12px;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+/* Les lignes administrateur ont un liseré doré à gauche */
+.table-users tbody tr.ligne-admin td:first-child {
+    border-left: 4px solid var(--dore);
+}
+
+.badge-principal {
+    background: var(--dore);
+    color: var(--noir);
 }
 
 /* --- Messages flash --- */

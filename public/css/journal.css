@@ -1,0 +1,23 @@
+/* =========================================
+   Page : Journal d'activité (admin)
+   S'appuie sur users.css (en-tête, tableau, badges)
+   ========================================= */
+
+.badge-action {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.action-demande_validee { background: #dff5e1; color: #2e7d32; }
+.action-demande_refusee { background: #fbe3e0; color: #a61e1e; }
+.action-compte_supprime { background: #c62828; color: white; }
+.action-role_modifie    { background: var(--dore); color: var(--noir); }
+
+.vide-journal {
+    text-align: center;
+    padding: 40px 20px;
+}

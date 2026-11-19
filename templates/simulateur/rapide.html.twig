@@ -109,15 +109,51 @@
                         </form>
                     </div>
 
-                    <div class="carte-apercu">
-                        <h3>Aperçu en temps réel...</h3>
-                        <p><strong>Destination :</strong> <span id="prev-dest">...</span></p>
-                        <p><strong>Départ :</strong> <span id="prev-dep">--</span></p>
-                        <p><strong>Retour :</strong> <span id="prev-ret">--</span></p>
-                        <p><strong>Durée :</strong> <span id="prev-duree">0</span> jours</p>
-                        <p><strong>Budget :</strong> <span id="prev-budget">0</span> €</p>
-                        <p><strong>Voyageurs :</strong> <span id="prev-voyageurs">2</span></p>
-                    </div>
+                    <aside class="carte-apercu" aria-live="polite">
+                        <div class="apercu-entete">
+                            <span class="apercu-pastille" aria-hidden="true"></span>
+                            <h3>Aperçu de votre voyage</h3>
+                        </div>
+                        <p class="apercu-sous-titre">Mis à jour en direct pendant votre saisie.</p>
+
+                        <div class="apercu-bloc apercu-destination">
+                            <span class="apercu-icone" aria-hidden="true">📍</span>
+                            <div>
+                                <span class="apercu-etiquette">Destination</span>
+                                <strong id="prev-dest" class="apercu-valeur-grande vide">...</strong>
+                            </div>
+                        </div>
+
+                        <div class="apercu-bloc apercu-dates">
+                            <div>
+                                <span class="apercu-etiquette">Départ</span>
+                                <strong id="prev-dep">--</strong>
+                            </div>
+                            <span class="apercu-fleche" aria-hidden="true">→</span>
+                            <div>
+                                <span class="apercu-etiquette">Retour</span>
+                                <strong id="prev-ret">--</strong>
+                            </div>
+                        </div>
+
+                        <div class="apercu-stats">
+                            <div class="apercu-stat">
+                                <span class="apercu-stat-valeur" id="prev-duree">0</span>
+                                <span class="apercu-etiquette" id="prev-duree-label">jour</span>
+                            </div>
+                            <div class="apercu-stat">
+                                <span class="apercu-stat-valeur" id="prev-voyageurs">2</span>
+                                <span class="apercu-etiquette" id="prev-voyageurs-label">voyageurs</span>
+                            </div>
+                        </div>
+
+                        <div class="apercu-budget">
+                            <span class="apercu-etiquette">Budget maximum</span>
+                            <strong><span id="prev-budget">0</span> €</strong>
+                        </div>
+
+                        <p class="apercu-alerte" id="prev-alerte" hidden></p>
+                    </aside>
                 </div>
             {% endif %}
         </div>

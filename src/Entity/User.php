@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Security\Core\User\EquatableInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
@@ -20,15 +21,22 @@ use Symfony\Component\Security\Core\User\UserInterface;
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: 'utilisateur')]
 #[ORM\UniqueConstraint(name: 'login_unique', columns: ['Login'])]
-class User implements UserInterface, PasswordAuthenticatedUserInterface
+class User implements UserInterface, PasswordAuthenticatedUserInterface, EquatableInterface
 {
     /** Valeurs alignées sur l'ENUM `Role` de la table `utilisateur`. */
     public const ROLES = ['admin', 'user'];
+
+    /** Délai (en jours) entre la demande de suppression et l'effacement définitif du compte. */
+    public const DELAI_SUPPRESSION_JOURS = 2;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: 'IdUser', type: Types::INTEGER)]
     private ?int $id = null;
+
+    /** Prénom (colonne `Prenom`, ajoutée par la migration Version20261119100000). */
+    #[ORM\Column(name: 'Prenom', length: 100, options: ['default' => ''])]
+    private string $prenom = '';
 
     #[ORM\Column(name: 'Nom', length: 100)]
     private string $nom = '';
@@ -45,6 +53,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(name: 'Role', length: 20)]
     private string $role = 'user';
 
+    /** Administrateur principal (un seul) : seul à pouvoir gérer les rôles et supprimer les autres admins. */
+    #[ORM\Column(name: 'Admin_principal', type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $adminPrincipal = false;
+
     #[ORM\Column(name: 'Date_inscription', type: Types::DATE_IMMUTABLE)]
     private \DateTimeImmutable $dateInscription;
 
@@ -53,6 +65,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(name: 'Telephone', length: 20, nullable: true)]
     private ?string $telephone = null;
+
+    /** Date de demande de suppression (NULL = compte actif). Effacement définitif 2 jours après. */
+    #[ORM\Column(name: 'Date_suppression', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $dateSuppression = null;
 
     #[ORM\OneToMany(mappedBy: 'user', targetEntity: Simulation::class, orphanRemoval: true)]
     private Collection $simulations;
@@ -68,9 +84,27 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->id;
     }
 
+    public function getPrenom(): string
+    {
+        return $this->prenom;
+    }
+
+    public function setPrenom(string $prenom): static
+    {
+        $this->prenom = $prenom;
+
+        return $this;
+    }
+
     public function getNom(): string
     {
         return $this->nom;
+    }
+
+    /** « Prénom Nom » (le prénom peut être vide pour les anciens comptes). */
+    public function getNomComplet(): string
+    {
+        return trim($this->prenom.' '.$this->nom);
     }
 
     public function setNom(string $nom): static
@@ -127,6 +161,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return 'admin' === $this->role;
     }
 
+    public function isAdminPrincipal(): bool
+    {
+        return $this->adminPrincipal && $this->isAdmin();
+    }
+
+    public function setAdminPrincipal(bool $adminPrincipal): static
+    {
+        $this->adminPrincipal = $adminPrincipal;
+
+        return $this;
+    }
+
     /** @return string[] */
     public function getRoles(): array
     {
@@ -170,6 +216,42 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function eraseCredentials(): void
     {
         // Rien de sensible à effacer : aucun mot de passe en clair n'est stocké sur l'objet.
+    }
+
+    /** Marque le compte à supprimer : il est bloqué tout de suite, effacé de la base 2 jours plus tard. */
+    public function demanderSuppression(): static
+    {
+        $this->dateSuppression = new \DateTimeImmutable();
+
+        return $this;
+    }
+
+    public function isSuppressionDemandee(): bool
+    {
+        return null !== $this->dateSuppression;
+    }
+
+    public function getDateSuppression(): ?\DateTimeImmutable
+    {
+        return $this->dateSuppression;
+    }
+
+    /** Date à partir de laquelle le compte sera effacé de la base. */
+    public function getDateSuppressionDefinitive(): ?\DateTimeImmutable
+    {
+        return $this->dateSuppression?->modify('+'.self::DELAI_SUPPRESSION_JOURS.' days');
+    }
+
+    /** Ferme la session ouverte dès que le compte est marqué à supprimer. */
+    public function isEqualTo(UserInterface $user): bool
+    {
+        if (!$user instanceof self || $user->isSuppressionDemandee()) {
+            return false;
+        }
+
+        return $this->email === $user->getEmail()
+            && $this->password === $user->getPassword()
+            && $this->getRoles() === $user->getRoles();
     }
 
     public function isNouveau(): bool

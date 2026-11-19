@@ -341,6 +341,11 @@ class SimulateurController extends AbstractController
 
     public function envoyee(): Response
     {
+        // Page de confirmation réservée aux membres connectés
+        if (!$this->getUser()) {
+            return $this->redirectToRoute('app_login');
+        }
+
         return $this->render('simulateur/envoyee.html.twig');
     }
 }

@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Gestion des utilisateurs{% endblock %}
+{% block title %}Gestion des comptes - Voyage POC{% endblock %}
 
 {% block stylesheets %}
     <link rel="stylesheet" href="{{ asset('css/users.css') }}">
@@ -8,11 +8,20 @@
 
 {% block body %}
 
+{% set moiPrincipal = app.user.adminPrincipal %}
+
 <div class="conteneur page-users">
 
     <div class="entete-page">
-        <h1>Gestion des utilisateurs</h1>
-        <span class="compteur-users">{{ users|length }} compte{{ users|length > 1 ? 's' : '' }}</span>
+        <h1>Gestion des comptes</h1>
+        <p class="entete-sous-titre">
+            {% if moiPrincipal %}
+                Tu es l'administrateur principal : tu peux changer le rôle des autres comptes et supprimer n'importe quel compte (sauf le tien).
+            {% else %}
+                Tu peux supprimer les comptes utilisateurs. Seul l'administrateur principal peut modifier les rôles et supprimer un administrateur.
+            {% endif %}
+        </p>
+        <span class="compteur-users">{{ (admins|length) + (clients|length) }} comptes</span>
     </div>
 
     {% for type, messages in app.flashes %}
@@ -21,67 +30,93 @@
         {% endfor %}
     {% endfor %}
 
-    <div class="table-wrapper">
-        <table class="table-users">
+    {% set groupes = [
+        {titre: 'Administrateurs', liste: admins, admin: true},
+        {titre: 'Utilisateurs', liste: clients, admin: false}
+    ] %}
 
-            <thead>
-                <tr>
-                    <th>Nom</th>
-                    <th>Email</th>
-                    <th>Rôle</th>
-                    <th>Inscrit le</th>
-                    <th class="col-actions">Actions</th>
-                </tr>
-            </thead>
+    {% for groupe in groupes %}
+        <h2 class="titre-groupe">
+            {{ groupe.titre }}
+            <span class="compteur-groupe">{{ groupe.liste|length }}</span>
+        </h2>
 
-            <tbody>
+        <div class="table-wrapper">
+            <table class="table-users">
 
-                {% for user in users %}
+                <thead>
                     <tr>
-                        <td data-label="Nom">
-                            <strong>{{ user.nom }}</strong>
-                            {% if user.nouveau %}
-                                <span class="badge-statut badge-nouveau">Nouveau</span>
-                            {% endif %}
-                        </td>
-                        <td data-label="Email">{{ user.email }}</td>
-                        <td data-label="Rôle">
-                            {% if 'ROLE_ADMIN' in user.roles %}
-                                <span class="badge-role badge-role-admin">Administrateur</span>
-                            {% else %}
-                                <span class="badge-role">Utilisateur</span>
-                            {% endif %}
-                        </td>
-                        <td data-label="Inscrit le">{{ user.dateInscription|date('d/m/Y') }}</td>
-                        <td data-label="Actions" class="col-actions">
-                            {% if user != app.user %}
-                                <form method="post"
-                                      action="{{ path('app_admin_users_delete', {id: user.id}) }}"
-                                      onsubmit="return confirm('Supprimer définitivement le compte de {{ user.email|e('js') }} ?');">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_user_' ~ user.id) }}">
-                                    <button type="submit" class="btn-supprimer">Supprimer</button>
-                                </form>
-                            {% endif %}
-                        </td>
+                        <th>Nom et prénom</th>
+                        <th>Email</th>
+                        <th>Rôle</th>
+                        <th>Inscrit le</th>
+                        <th class="col-actions">Actions</th>
                     </tr>
-                {% endfor %}
+                </thead>
 
-                {% for s in suppressions %}
-                    <tr class="ligne-supprimee">
-                        <td data-label="Nom">
-                            <strong>{{ s.nom }}</strong>
-                            <span class="badge-statut badge-supprime">Supprimé</span>
-                        </td>
-                        <td data-label="Email">{{ s.email }}</td>
-                        <td data-label="Rôle">—</td>
-                        <td data-label="Supprimé le">{{ s.deletedAt|date('d/m/Y') }}</td>
-                        <td class="col-actions"></td>
-                    </tr>
-                {% endfor %}
+                <tbody>
+                    {% for user in groupe.liste %}
+                        <tr class="{{ groupe.admin ? 'ligne-admin' : '' }}{{ user.suppressionDemandee ? ' ligne-supprimee' : '' }}">
+                            <td data-label="Nom">
+                                <strong>{{ user.nomComplet }}</strong>
+                                {% if user.adminPrincipal %}
+                                    <span class="badge-statut badge-principal">★ Principal</span>
+                                {% endif %}
+                                {% if user.suppressionDemandee %}
+                                    <span class="badge-statut badge-supprime">Suppression le {{ user.dateSuppressionDefinitive|date('d/m/Y') }}</span>
+                                {% elseif user.nouveau %}
+                                    <span class="badge-statut badge-nouveau">Nouveau</span>
+                                {% endif %}
+                            </td>
 
-            </tbody>
-        </table>
-    </div>
+                            <td data-label="Email">{{ user.email }}</td>
+
+                            <td data-label="Rôle">
+                                {% if moiPrincipal and user != app.user and not user.suppressionDemandee %}
+                                    <form method="post" action="{{ path('app_admin_users_role', {id: user.id}) }}" class="form-role">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('role_user_' ~ user.id) }}">
+                                        <select name="role"
+                                                class="select-role{{ user.admin ? ' select-role-admin' : '' }}"
+                                                data-initial="{{ user.admin ? 'admin' : 'user' }}"
+                                                aria-label="Rôle de {{ user.email }}"
+                                                onchange="if (confirm('Changer le rôle de {{ user.email|e('js') }} ? Son compte sera déconnecté et devra se reconnecter.')) { this.form.submit(); } else { this.value = this.dataset.initial; }">
+                                            <option value="user"{{ not user.admin ? ' selected' : '' }}>USER</option>
+                                            <option value="admin"{{ user.admin ? ' selected' : '' }}>ADMIN</option>
+                                        </select>
+                                    </form>
+                                {% elseif user.admin %}
+                                    <span class="badge-role badge-role-admin">ADMIN</span>
+                                {% else %}
+                                    <span class="badge-role">USER</span>
+                                {% endif %}
+                            </td>
+
+                            <td data-label="Inscrit le">{{ user.dateInscription|date('d/m/Y') }}</td>
+
+                            <td data-label="Actions" class="col-actions">
+                                {% if user == app.user %}
+                                    <span class="texte-discret">Ton compte</span>
+                                {% elseif user.suppressionDemandee %}
+                                    <span class="texte-discret">Suppression programmée</span>
+                                {% elseif user.admin and not moiPrincipal %}
+                                    <span class="texte-discret">Réservé à l'admin principal</span>
+                                {% else %}
+                                    <form method="post"
+                                          action="{{ path('app_admin_users_delete', {id: user.id}) }}"
+                                          onsubmit="return confirm('Le compte de {{ user.email|e('js') }} sera désactivé immédiatement et supprimé définitivement dans 2 jours{{ user.admin ? '' : ', avec toutes ses simulations' }}. Continuer ?');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete_user_' ~ user.id) }}">
+                                        <button type="submit" class="btn-supprimer">Supprimer</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5" class="texte-centre">Aucun compte.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endfor %}
 
 </div>
 
