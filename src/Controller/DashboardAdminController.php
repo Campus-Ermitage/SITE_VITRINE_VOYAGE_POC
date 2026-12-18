@@ -2,8 +2,10 @@
 
 namespace App\Controller;
 
+use App\Entity\HistoriqueAdmin;
 use App\Entity\JournalAdmin;
 use App\Entity\User;
+use App\Repository\HistoriqueAdminRepository;
 use App\Repository\JournalAdminRepository;
 use App\Repository\SimulationRepository;
 use App\Repository\UserRepository;
@@ -30,6 +32,7 @@ class DashboardAdminController extends AbstractController
         SimulationRepository $simulationRepository,
         EntityManagerInterface $em,
     ): Response {
+        // Sécurité CSRF : le formulaire contient un jeton secret propre à cette demande.
         if (!$this->isCsrfTokenValid('changer_statut_'.$id, (string) $request->request->get('csrf_token'))) {
             $this->addFlash('error', 'Action non autorisée (jeton invalide).');
 
@@ -37,6 +40,9 @@ class DashboardAdminController extends AbstractController
         }
 
         $statut = (string) $request->request->get('statut', '');
+
+        // NOUVEAU : commentaire saisi par l'admin (trim() retire les espaces inutiles).
+        $commentaire = trim((string) $request->request->get('commentaire', ''));
 
         // L'admin ne peut que valider ou refuser (« en_attente » est le statut de création)
         $simulation = \in_array($statut, ['validé', 'refusé'], true) ? $simulationRepository->find($id) : null;
@@ -50,9 +56,26 @@ class DashboardAdminController extends AbstractController
             return $this->redirectToRoute('app_dashboard_admin');
         }
 
-        /** @var User $admin */
+        // NOUVEAU : le commentaire est obligatoire (même si le navigateur est contourné).
+        if ('' === $commentaire) {
+            $this->addFlash('error', 'Le commentaire est obligatoire pour valider ou refuser une demande.');
+
+            return $this->redirectToRoute('app_dashboard_admin');
+        }
+
+        // Le commentaire est limité à 1000 caractères.
+        if (mb_strlen($commentaire) > 1000) {
+            $this->addFlash('error', 'Le commentaire est trop long (1000 caractères maximum).');
+
+            return $this->redirectToRoute('app_dashboard_admin');
+        }
+
+        /** @var User $admin L'administrateur connecté : c'est lui qui fait la modification. */
         $admin = $this->getUser();
         $client = $simulation->getUser();
+
+        // NOUVEAU : on garde l'ancien statut AVANT de le modifier, pour l'historique.
+        $ancienStatut = $simulation->getStatut();
 
         $simulation->setStatut($statut);
         $em->persist(new JournalAdmin(
@@ -67,6 +90,21 @@ class DashboardAdminController extends AbstractController
             JournalAdmin::CIBLE_DEMANDE,
             $simulation->getId()
         ));
+
+        // NOUVEAU : ligne dans historique_admin (date et heure remplies par le constructeur).
+        // Le nom est copié ici pour rester lisible si le compte admin est supprimé plus tard.
+        $nomAdmin = '' !== $admin->getNomComplet() ? $admin->getNomComplet() : $admin->getEmail();
+        $historique = (new HistoriqueAdmin())
+            ->setAdmin($admin)                                   // clé étrangère IdAdmin
+            ->setSimulation($simulation)                         // clé étrangère IdSimulation
+            ->setNomAdmin(mb_substr($nomAdmin, 0, 100))          // la colonne Nom_Admin fait 100 caractères
+            ->setAncienStatut($ancienStatut)
+            ->setNouveauStatut($statut)
+            ->setCommentaire($commentaire);
+        $em->persist($historique);
+
+        // Un seul flush() : changement de statut, journal et historique sont enregistrés
+        // dans la même transaction (soit tout est enregistré, soit rien).
         $em->flush();
 
         $this->addFlash('success', 'validé' === $statut ? 'La demande a été validée.' : 'La demande a été refusée.');
@@ -206,6 +244,18 @@ class DashboardAdminController extends AbstractController
     {
         return $this->render('dashboard_admin/journal.html.twig', [
             'entrees' => $journalRepository->findRecents(),
+        ]);
+    }
+
+    /**
+     * Page « Historique des modifications » : changements de statut des demandes.
+     * Réservée aux administrateurs : l'URL commence par /dashboard-admin,
+     * protégée par ROLE_ADMIN dans security.yaml.
+     */
+    public function historique(HistoriqueAdminRepository $historiqueRepository): Response
+    {
+        return $this->render('dashboard_admin/historique.html.twig', [
+            'entrees' => $historiqueRepository->findAllOrderedByDate(),
         ]);
     }
 }

@@ -76,15 +76,20 @@
                             <td data-label="Actions" class="col-actions">
                                 <div class="cellule-actions">
                                     <button type="button" class="btn-details" onclick="toggleDetails({{ d.id }})">Détails</button>
-                                    <form action="{{ path('app_dashboard_admin_statut', {id: d.id}) }}" method="POST">
-                                        <input type="hidden" name="csrf_token" value="{{ csrf_token('changer_statut_' ~ d.id) }}">
-                                        {% if d.statut != 'validé' %}
-                                            <button type="submit" name="statut" value="validé" class="btn-valider">Valider</button>
-                                        {% endif %}
-                                        {% if d.statut != 'refusé' %}
-                                            <button type="submit" name="statut" value="refusé" class="btn-supprimer">Refuser</button>
-                                        {% endif %}
-                                    </form>
+                                    {% if d.statut != 'validé' %}
+                                        <button type="button" class="btn-valider btn-decision"
+                                                data-action="{{ path('app_dashboard_admin_statut', {id: d.id}) }}"
+                                                data-token="{{ csrf_token('changer_statut_' ~ d.id) }}"
+                                                data-statut="validé"
+                                                data-titre="Valider la demande n°{{ d.id }} – {{ d.destinationRef.ville }}">Valider</button>
+                                    {% endif %}
+                                    {% if d.statut != 'refusé' %}
+                                        <button type="button" class="btn-supprimer btn-decision"
+                                                data-action="{{ path('app_dashboard_admin_statut', {id: d.id}) }}"
+                                                data-token="{{ csrf_token('changer_statut_' ~ d.id) }}"
+                                                data-statut="refusé"
+                                                data-titre="Refuser la demande n°{{ d.id }} – {{ d.destinationRef.ville }}">Refuser</button>
+                                    {% endif %}
                                 </div>
                             </td>
                         </tr>
@@ -160,6 +165,21 @@
             </table>
         </div>
     </div>
+    {# Fenêtre de décision : le JS la remplit selon le bouton cliqué. Le commentaire est obligatoire. #}
+    <dialog id="modal-decision" class="modal-decision">
+        <form id="form-decision" method="POST" action="">
+            <input type="hidden" name="csrf_token" id="decision-token" value="">
+            <input type="hidden" name="statut" id="decision-statut" value="">
+            <h3 id="decision-titre"></h3>
+            <label for="decision-commentaire">Commentaire (obligatoire)</label>
+            <textarea id="decision-commentaire" name="commentaire" rows="4" maxlength="1000"
+                    required placeholder="Explique ta décision..."></textarea>
+            <div class="modal-actions">
+                <button type="button" id="decision-annuler" class="btn-details">Annuler</button>
+                <button type="submit" id="decision-confirmer" class="btn-valider">Confirmer</button>
+            </div>
+        </form>
+    </dialog>
 {% endblock %}
 
 {% block javascripts %}

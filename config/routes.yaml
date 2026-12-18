@@ -96,3 +96,8 @@ app_admin_journal:
     path: /dashboard-admin/journal
     controller: App\Controller\DashboardAdminController::journal
     methods: [GET]
+
+app_admin_historique:
+    path: /dashboard-admin/historique
+    controller: App\Controller\DashboardAdminController::historique
+    methods: [GET]

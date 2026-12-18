@@ -1,0 +1,72 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Historique des modifications - Voyage POC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/users.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/dashboard-admin.css') }}">
+{% endblock %}
+
+{# Badge de statut, identique à celui de la page « Demandes de voyage » #}
+{% macro statut(s) %}
+    {% if s == 'validé' %}
+        <span class="badge-demande badge-validee">✓ Validée</span>
+    {% elseif s == 'refusé' %}
+        <span class="badge-demande badge-refusee">✗ Refusée</span>
+    {% else %}
+        <span class="badge-demande badge-attente">⏳ En attente</span>
+    {% endif %}
+{% endmacro %}
+
+{% block body %}
+    {% import _self as macros %}
+
+    <div class="conteneur page-users">
+
+        <div class="entete-page">
+            <h1>Historique des modifications</h1>
+            <p class="entete-sous-titre">Changements de statut des demandes effectués par les administrateurs.</p>
+            <span class="compteur-users">{{ entrees|length }} modification{{ entrees|length > 1 ? 's' : '' }}</span>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="table-users">
+                <thead>
+                    <tr>
+                        <th>Date et heure</th>
+                        <th>Demande</th>
+                        <th>Client</th>
+                        <th>Administrateur</th>
+                        <th>Ancien statut</th>
+                        <th>Nouveau statut</th>
+                        <th>Commentaire</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in entrees %}
+                        <tr>
+                            <td data-label="Date et heure">{{ h.dateModif|date('d/m/Y à H:i') }}</td>
+                            <td data-label="Demande">
+                                <strong>n°{{ h.simulation.id }} – {{ h.simulation.destinationRef.ville }}</strong>
+                            </td>
+                            <td data-label="Client">
+                                {% if h.simulation.user %}
+                                    {{ h.simulation.user.nomComplet }}
+                                {% else %}
+                                    <em>Compte supprimé</em>
+                                {% endif %}
+                            </td>
+                            {# Nom copié au moment de la modification : reste affiché même si le compte admin est supprimé #}
+                            <td data-label="Administrateur">{{ h.nomAdmin }}</td>
+                            <td data-label="Ancien statut">{{ macros.statut(h.ancienStatut) }}</td>
+                            <td data-label="Nouveau statut">{{ macros.statut(h.nouveauStatut) }}</td>
+                            <td data-label="Commentaire">{{ h.commentaire ? h.commentaire|nl2br : '—' }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="7" class="texte-centre">Aucune modification enregistrée pour le moment.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}
